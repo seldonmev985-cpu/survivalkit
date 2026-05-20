@@ -1,0 +1,4070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0E0E12">
+  <title>Tokyo Survival Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <style>
+/* ====================================================================
+   TOKYO SURVIVAL — Design System
+   Inspired by Japanese official signage (JIS pictograms),
+   Tokyo Metropolitan Government booklets, and modern travel apps.
+   ==================================================================== */
+
+:root {
+  /* Brand colors — Tokyo neon palette */
+  --color-emergency: #FF1744;       /* Neon red — panic button, SOS */
+  --color-emergency-dark: #D60036;
+  --color-emergency-glow: rgba(255, 23, 68, 0.45);
+  --color-disasters: #FF8A3D;       /* Vibrant orange */
+  --color-disasters-dark: #C45F1A;
+  --color-health: #00D68F;          /* Neon medical green */
+  --color-health-dark: #00A06A;
+  --color-crime: #3D8BFF;           /* Bright police blue */
+  --color-crime-dark: #1F66D6;
+
+  /* Dark surfaces — Tokyo at night */
+  --bg: #0E0E12;                    /* Near-black base */
+  --bg-card: #18181F;               /* Card surface */
+  --bg-card-alt: #22222A;           /* Alt surface (forms, hover) */
+  --bg-elevated: #1F1F27;           /* Elevated elements */
+  --ink: #F5F2EC;                   /* Off-white text (bone white) */
+  --ink-soft: #9A9890;              /* Secondary text */
+  --ink-faint: #65635E;             /* Tertiary text */
+  --line: #2A2A33;                  /* Subtle borders */
+  --line-strong: #3A3A45;
+
+  /* Type */
+  --font-display: "Inter", -apple-system, system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, system-ui, sans-serif;
+  --font-jp: "Noto Sans JP", "Inter", sans-serif;
+
+  /* Spacing rhythm */
+  --gap-xs: 0.5rem;
+  --gap-sm: 0.875rem;
+  --gap: 1.25rem;
+  --gap-lg: 2rem;
+  --gap-xl: 3rem;
+
+  /* Shapes */
+  --radius: 14px;
+  --radius-lg: 22px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+a { color: inherit; }
+
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.2rem); line-height: 1.1; }
+h2 { font-size: 1.35rem; line-height: 1.2; }
+h3 { font-size: 1.05rem; line-height: 1.3; }
+
+/* ==================== APP HEADER ==================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: calc(var(--safe-top) + 0.875rem) 1.25rem 0.875rem;
+  background: rgba(14, 14, 18, 0.85);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+
+.app-header__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.app-header__mark {
+  display: inline-block;
+  font-family: var(--font-jp);
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: #fff;
+  background: var(--color-emergency);
+  padding: 2px 7px;
+  border-radius: 4px;
+  letter-spacing: 0;
+  box-shadow: 0 0 12px var(--color-emergency-glow);
+}
+
+.app-header__spacer { flex: 1; }
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 38px;
+  padding: 0 0.85rem 0 0.7rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  margin-right: 0.5rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: transform 0.12s, background 0.15s;
+  max-width: 50%;
+  white-space: nowrap;
+}
+.back-btn:active { transform: scale(0.94); background: var(--bg-card-alt); }
+.back-btn__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.back-btn--icon-only {
+  padding: 0;
+  width: 38px;
+}
+.back-btn--icon-only .back-btn__label {
+  display: none;
+}
+
+/* ==================== SCREENS ==================== */
+#app-main {
+  padding-bottom: calc(7rem + var(--safe-bottom));
+  min-height: 100vh;
+}
+
+.screen {
+  display: none;
+  padding: 1.5rem 1.25rem;
+  max-width: 640px;
+  margin: 0 auto;
+  animation: screenIn 0.32s ease;
+}
+.screen--active { display: block; }
+
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== HOME: HERO ==================== */
+.home-hero {
+  padding: 1rem 0 2rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.75rem;
+}
+
+.home-hero__kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-emergency);
+  margin: 0 0 0.75rem;
+}
+
+.home-hero__title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.2rem, 8vw, 3rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 900;
+}
+
+.home-hero__sub {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  max-width: 32ch;
+}
+
+/* ==================== HOME: 3 CATEGORY CARDS ==================== */
+.home-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  margin-bottom: 2rem;
+}
+
+.cat-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
+  text-align: left;
+  width: 100%;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset,
+              0 8px 24px rgba(0,0,0,0.35);
+}
+
+.cat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--accent, var(--ink));
+}
+
+.cat-card:active { transform: scale(0.98); }
+
+.cat-card--disasters { --accent: var(--color-disasters); }
+.cat-card--health    { --accent: var(--color-health); }
+.cat-card--crime     { --accent: var(--color-crime); }
+
+.cat-card__icon {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+.cat-card__icon svg { width: 32px; height: 32px; }
+
+.cat-card__text { flex: 1; min-width: 0; }
+.cat-card__text h2 {
+  margin: 0 0 0.15rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.cat-card__text p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.cat-card__arrow {
+  font-size: 1.4rem;
+  color: var(--accent);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ==================== HOME: QUICK LINKS ==================== */
+.home-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 0.6rem;
+  background: var(--bg-card-alt);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  transition: transform 0.12s;
+  text-align: left;
+  min-height: 92px;
+}
+.quick-link:active { transform: scale(0.97); }
+
+.quick-link__icon {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 0.15rem;
+  line-height: 1;
+}
+.quick-link__label {
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: -0.01em;
+}
+.quick-link__hint {
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+  line-height: 1.3;
+}
+
+/* ==================== HOME: EMERGENCY NUMBERS ==================== */
+.home-numbers {
+  padding: 1.25rem;
+  background: linear-gradient(135deg, #18181F 0%, #22222A 100%);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  position: relative;
+  overflow: hidden;
+}
+.home-numbers::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-emergency) 0%, var(--color-disasters) 50%, var(--color-health) 100%);
+}
+
+.home-numbers__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 0.875rem;
+  color: var(--ink-soft);
+}
+
+.home-numbers__row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.num-pill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.85rem 0.9rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  text-decoration: none;
+  color: #fff;
+  transition: background 0.15s, border-color 0.15s;
+}
+.num-pill:active { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+.num-pill strong {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.num-pill span {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-top: 0.3rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.home-foot {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  line-height: 1.5;
+  padding: 0 0.5rem;
+}
+.home-foot p { margin: 0; }
+
+/* ==================== SECTION INTRO (top of each category) ==================== */
+.section-intro {
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+.section-intro__tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  margin-bottom: 1rem;
+}
+
+.section-intro--disasters .section-intro__tag { background: var(--color-disasters); }
+.section-intro--health    .section-intro__tag { background: var(--color-health); }
+.section-intro--crime     .section-intro__tag { background: var(--color-crime); }
+
+.section-intro h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.8rem, 6vw, 2.4rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.section-intro p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+/* ==================== SUB-LIST (items inside a category) ==================== */
+.sub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sub-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.1rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform 0.12s, background 0.15s;
+}
+.sub-item:active {
+  transform: scale(0.985);
+  background: var(--bg-card-alt);
+}
+
+.sub-item__num {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  letter-spacing: 0.05em;
+  width: 26px;
+  flex-shrink: 0;
+}
+
+.sub-item__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sub-item__body strong { font-weight: 700; font-size: 1.02rem; }
+.sub-item__body em { font-style: normal; color: var(--ink-soft); font-size: 0.85rem; }
+
+.sub-item__arrow { color: var(--ink-faint); font-size: 1.2rem; flex-shrink: 0; }
+
+/* ==================== ARTICLE HEAD (full content page) ==================== */
+.article-head {
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+.article-head__cat {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--bg);
+  margin-bottom: 1rem;
+}
+.article-head--disasters .article-head__cat { background: var(--color-disasters); }
+.article-head--health    .article-head__cat { background: var(--color-health); }
+.article-head--crime     .article-head__cat { background: var(--color-crime); }
+
+.article-head h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.9rem, 6.5vw, 2.5rem);
+  letter-spacing: -0.035em;
+}
+.article-head p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+/* ==================== PROTOCOL BLOCKS ==================== */
+.protocol {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.protocol__tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--bg-card-alt);
+  color: var(--ink-soft);
+  margin-bottom: 0.75rem;
+}
+.protocol__tag--now   { background: #2A1A12; color: #FFD7C0; }
+.protocol__tag--warn  { background: var(--color-emergency); color: #fff; }
+.protocol__tag--after { background: var(--color-health); color: #fff; }
+
+.protocol h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+}
+.protocol__lead {
+  margin: 0 0 1.25rem;
+  color: var(--ink-soft);
+}
+
+.protocol--warning {
+  background: linear-gradient(135deg, rgba(255, 23, 68, 0.08) 0%, rgba(255, 23, 68, 0.03) 100%);
+  border-color: rgba(255, 23, 68, 0.25);
+}
+
+/* ==================== STEPS (numbered list) ==================== */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.steps__item {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.steps__item:first-child { border-top: none; padding-top: 0; }
+.steps__n {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-emergency);
+  color: #fff;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 1rem;
+  font-family: var(--font-display);
+  box-shadow: 0 0 16px var(--color-emergency-glow);
+}
+.steps__item h3 { margin: 4px 0 0.35rem; font-size: 1.1rem; font-weight: 800; }
+.steps__item p  { margin: 0; color: var(--ink-soft); }
+
+/* ==================== LOCATION GRID ==================== */
+.loc-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+@media (min-width: 480px) {
+  .loc-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.loc-card {
+  padding: 1rem;
+  background: var(--bg-card-alt);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+.loc-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.loc-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.loc-card strong { color: var(--ink); }
+
+/* ==================== MYTHS ==================== */
+.myth-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.myth-list li {
+  padding: 0.7rem 0;
+  border-top: 1px solid rgba(255, 23, 68, 0.15);
+  color: var(--ink-soft);
+}
+.myth-list li:first-child { border-top: none; }
+.myth-list strong { color: var(--ink); display: block; margin-bottom: 0.15rem; }
+
+/* ==================== AFTER LIST ==================== */
+.after-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--ink-soft);
+}
+.after-list li { margin-bottom: 0.5rem; }
+.after-list a { color: var(--color-health); font-weight: 600; }
+
+/* ==================== ALERT BOX ==================== */
+.alert-box {
+  background: linear-gradient(135deg, #2A1A12 0%, #1F1208 100%);
+  color: #FFE7D6;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  margin-bottom: 1rem;
+  border: 1px solid rgba(255, 138, 61, 0.2);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.alert-box h2 {
+  margin: 0 0 0.5rem;
+  color: #fff;
+  font-size: 1.15rem;
+}
+.alert-box p { margin: 0 0 0.5rem; color: #FFE7D6; font-size: 0.95rem; }
+.alert-box__strong {
+  font-weight: 700;
+  color: #FFC59C !important;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding-top: 0.75rem;
+  margin-top: 0.75rem !important;
+}
+.alert-box ul { color: #FFE7D6; font-size: 0.92rem; }
+
+/* ==================== DIALOG (call 119) ==================== */
+.dialog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.dialog__turn {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  max-width: 90%;
+}
+.dialog__turn--them {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--line);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+.dialog__turn--you {
+  background: var(--color-health);
+  color: #051A12;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+.dialog__who {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 0.25rem;
+}
+.dialog__turn p { margin: 0; font-size: 0.95rem; }
+.dialog__jp {
+  font-family: var(--font-jp);
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+/* ==================== EMERGENCY CARD FORM ==================== */
+.card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.card-form__row { display: flex; flex-direction: column; gap: 0.35rem; }
+.card-form__row--split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.card-form__row--split > div { display: flex; flex-direction: column; gap: 0.35rem; }
+.card-form label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.card-form input,
+.card-form select,
+.card-form textarea {
+  padding: 0.85rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-card);
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.card-form input:focus,
+.card-form select:focus,
+.card-form textarea:focus {
+  border-color: var(--color-health);
+}
+.card-form textarea { resize: vertical; }
+
+.dob-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.8fr;
+  gap: 0.4rem;
+}
+.dob-row select { padding: 0.85rem 0.5rem; font-size: 0.92rem; }
+
+.card-form__actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  flex: 1;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  transition: transform 0.1s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn--primary {
+  background: var(--color-health);
+  color: #051A12;
+  box-shadow: 0 0 20px rgba(0, 214, 143, 0.3);
+}
+.btn--ghost {
+  background: transparent;
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.card-form__saved {
+  margin: 0;
+  text-align: center;
+  color: var(--color-health);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ==================== PANIC FLOATING BUTTON ==================== */
+.panic-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + var(--safe-bottom));
+  z-index: 200;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--color-emergency);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 0 24px var(--color-emergency-glow),
+    0 4px 14px rgba(255, 23, 68, 0.5),
+    0 12px 36px rgba(255, 23, 68, 0.3);
+  transition: transform 0.15s;
+}
+.panic-fab:active { transform: scale(0.92); }
+
+.panic-fab__pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-emergency);
+  animation: panicPulse 2s ease-out infinite;
+  z-index: -1;
+}
+@keyframes panicPulse {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.panic-fab__icon {
+  font-weight: 900;
+  font-size: 1.6rem;
+  line-height: 1;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.panic-fab__label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin-top: 1px;
+}
+
+/* ==================== PANIC OVERLAY ==================== */
+.panic-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--color-emergency);
+  background: linear-gradient(180deg, var(--color-emergency) 0%, var(--color-emergency-dark) 100%);
+  overflow-y: auto;
+  padding: calc(var(--safe-top) + 1.25rem) 1.25rem calc(2rem + var(--safe-bottom));
+  animation: panicOpen 0.25s ease;
+}
+@keyframes panicOpen {
+  from { opacity: 0; transform: scale(1.05); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.panic-overlay__inner {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.panic-close {
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.18);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.panic-head { color: #fff; margin-bottom: 0.5rem; }
+.panic-head__tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.2);
+  margin-bottom: 0.5rem;
+}
+.panic-head h2 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+
+.panic-card-preview {
+  background: #fff;
+  color: #1A1816;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+}
+.panic-card-preview__tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--color-emergency);
+  margin-bottom: 0.5rem;
+}
+.panic-card-preview__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  border-top: 1px solid #E5DFD3;
+  gap: 1rem;
+}
+.panic-card-preview__row:first-of-type { border-top: none; padding-top: 0.1rem; }
+.panic-card-preview__key {
+  color: #65635E;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+.panic-card-preview__val {
+  font-weight: 700;
+  text-align: right;
+  color: #1A1816;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.panic-action {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem;
+  background: #fff;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s;
+  width: 100%;
+}
+.panic-action:active { transform: scale(0.98); }
+
+.panic-action__num {
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  width: 70px;
+  flex-shrink: 0;
+}
+.panic-action__lbl {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.panic-action--medical { background: #fff; color: var(--color-emergency); }
+.panic-action--medical .panic-action__lbl { color: #1A1816; }
+.panic-action--police  { background: #1A1816; color: #fff; }
+.panic-action--location { background: rgba(0,0,0,0.18); color: #fff; }
+.panic-action--location .panic-action__num { font-size: 1.4rem; }
+
+.panic-location-result {
+  background: #fff;
+  color: var(--ink);
+  padding: 1rem;
+  border-radius: var(--radius);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.panic-location-result strong {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--color-emergency);
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+}
+
+.panic-secondary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.panic-secondary__btn {
+  padding: 0.95rem 0.4rem;
+  background: rgba(0,0,0,0.18);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ==================== SUB-GRID (2x3 tiles instead of long list) ==================== */
+.sub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sub-grid li { display: contents; }
+
+.sub-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 140px;
+  padding: 1.1rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform 0.12s, background 0.15s, border-color 0.15s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  position: relative;
+  overflow: hidden;
+}
+.sub-tile:active {
+  transform: scale(0.97);
+  background: var(--bg-card-alt);
+}
+.sub-tile::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent, var(--ink-faint));
+  opacity: 0.6;
+}
+.sub-tile--disasters { --accent: var(--color-disasters); }
+.sub-tile--health    { --accent: var(--color-health); }
+.sub-tile--crime     { --accent: var(--color-crime); }
+
+.sub-tile__emoji {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.sub-tile__num {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--accent, var(--ink-faint));
+  text-transform: uppercase;
+}
+.sub-tile__title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-top: auto;
+}
+.sub-tile__sub {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* ==================== MAP SCREEN ==================== */
+.map-filters {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.map-filters::-webkit-scrollbar { display: none; }
+
+.map-filter {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.map-filter--active {
+  background: var(--bg-card-alt);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.map-filter__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.map-container {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  height: 360px;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.map {
+  width: 100%;
+  height: 100%;
+}
+.map-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 14, 18, 0.85);
+  backdrop-filter: blur(6px);
+  z-index: 500;
+  padding: 1rem;
+}
+.map-status p {
+  margin: 0;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  max-width: 28ch;
+}
+.map-status--hidden { display: none; }
+.map-status--loading p::after {
+  content: "…";
+  animation: dots 1.2s steps(4, end) infinite;
+}
+@keyframes dots {
+  0%, 20% { content: ""; }
+  40% { content: "."; }
+  60% { content: ".."; }
+  80%, 100% { content: "..."; }
+}
+
+.map-locate-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  background: var(--color-emergency);
+  color: #fff;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 14px var(--color-emergency-glow);
+  transition: transform 0.12s;
+}
+.map-locate-btn:active { transform: scale(0.98); }
+.map-locate-btn span:first-child { font-size: 1.2rem; }
+.map-locate-btn:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.map-results {
+  margin-top: 1.25rem;
+}
+.map-results__title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-bottom: 0.5rem;
+  margin: 0 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.map-results__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.map-result {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.12s, background 0.15s;
+}
+.map-result:active {
+  transform: scale(0.985);
+  background: var(--bg-card-alt);
+}
+.map-result__icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  background: var(--cat-color, var(--ink-faint));
+  color: #fff;
+}
+.map-result__body { flex: 1; min-width: 0; }
+.map-result__name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0 0 0.15rem;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-result__meta {
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  margin: 0;
+}
+.map-result__go {
+  color: var(--ink-faint);
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+/* Leaflet dark theme override */
+.leaflet-container {
+  background: var(--bg-card) !important;
+  font-family: var(--font-body) !important;
+}
+.leaflet-tile-pane {
+  filter: brightness(0.7) saturate(0.85) hue-rotate(180deg) invert(0.92);
+}
+.leaflet-control-attribution {
+  background: rgba(0,0,0,0.6) !important;
+  color: var(--ink-soft) !important;
+  font-size: 0.65rem !important;
+}
+.leaflet-control-attribution a {
+  color: var(--ink) !important;
+}
+.leaflet-control-zoom a {
+  background: var(--bg-card) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+}
+.leaflet-popup-content-wrapper {
+  background: var(--bg-card) !important;
+  color: var(--ink) !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--line);
+}
+.leaflet-popup-tip {
+  background: var(--bg-card) !important;
+}
+.leaflet-popup-content {
+  margin: 0.6rem 0.8rem !important;
+  font-size: 0.85rem !important;
+}
+.leaflet-popup-content strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.95rem;
+}
+.leaflet-popup-content a {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: var(--color-crime);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Custom map markers */
+.tsg-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+.tsg-marker > span {
+  transform: rotate(45deg);
+  font-size: 0.85rem;
+  color: #fff;
+  font-weight: 700;
+}
+.tsg-marker--you {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #3D8BFF;
+  transform: none;
+  box-shadow: 0 0 0 6px rgba(61, 139, 255, 0.25),
+              0 0 0 14px rgba(61, 139, 255, 0.12);
+}
+
+/* ==================== PHRASE TABS ==================== */
+.phrase-tabs {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.25rem 0 0.5rem;
+  margin: 0 -1.25rem 1.25rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+  position: sticky;
+  top: calc(var(--safe-top) + 56px);
+  background: var(--bg);
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+}
+.phrase-tabs::-webkit-scrollbar { display: none; }
+
+.phrase-tab {
+  flex-shrink: 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.phrase-tab--active {
+  background: var(--color-emergency);
+  color: #fff;
+  border-color: var(--color-emergency);
+  box-shadow: 0 0 12px var(--color-emergency-glow);
+}
+
+.phrase-group--hidden { display: none; }
+
+/* ==================== INLINE MINI-PHRASE (for use inside articles) ==================== */
+.mini-phrase {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.mini-phrase:last-child { margin-bottom: 0; }
+.mini-phrase__en {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: 0 0 0.2rem;
+}
+.mini-phrase__jp {
+  font-family: var(--font-jp);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 0.1rem;
+  letter-spacing: -0.01em;
+}
+.mini-phrase__romaji {
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+  font-style: italic;
+  margin: 0;
+}
+
+/* ==================== ROMAJI HELPER (inline kanji + reading) ==================== */
+.romaji {
+  font-style: italic;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+/* ==================== PLACEHOLDER (sections coming later) ==================== */
+.placeholder {
+  padding: 4rem 1rem;
+  text-align: center;
+  color: var(--ink-faint);
+}
+.placeholder h1 { color: var(--ink); margin-bottom: 0.5rem; }
+
+/* ==================== PHRASE CARDS — for showing to locals ==================== */
+.phrase-intro {
+  background: linear-gradient(135deg, rgba(255, 23, 68, 0.08) 0%, rgba(255, 138, 61, 0.05) 100%);
+  border: 1px solid rgba(255, 23, 68, 0.2);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.phrase-intro h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.phrase-intro p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+.phrase-group {
+  margin-bottom: 1.75rem;
+}
+.phrase-group__title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.phrase-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 0.6rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.phrase-card__en {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+  margin: 0 0 0.4rem;
+}
+.phrase-card__jp {
+  font-family: var(--font-jp);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  margin: 0 0 0.3rem;
+  letter-spacing: -0.01em;
+}
+.phrase-card__romaji {
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  font-style: italic;
+  margin: 0;
+}
+
+/* ==================== UTILITIES ==================== */
+[hidden] { display: none !important; }
+
+</style>
+</head>
+<body>
+
+  <!-- ==================== FLOATING PANIC BUTTON ==================== -->
+  <button id="panic-btn" class="panic-fab" aria-label="Open panic mode">
+    <span class="panic-fab__pulse"></span>
+    <span class="panic-fab__icon">!</span>
+    <span class="panic-fab__label">SOS</span>
+  </button>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <button id="back-btn" class="back-btn" aria-label="Back">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span id="back-btn-label" class="back-btn__label">Tokyo Pulse</span>
+    </button>
+    <div class="app-header__title">
+      <span class="app-header__mark">緊急</span>
+      <span id="header-title">Tokyo Survival</span>
+    </div>
+    <div class="app-header__spacer"></div>
+  </header>
+
+  <main id="app-main">
+
+    <!-- ==================== SCREEN: HOME ==================== -->
+    <section id="screen-home" class="screen screen--active">
+      <div class="home-hero">
+        <p class="home-hero__kicker">An emergency guide for travelers in Japan</p>
+        <h1 class="home-hero__title">Stay safe.<br>Stay informed.</h1>
+        <p class="home-hero__sub">Read this before something happens. Use the red SOS button if it does.</p>
+      </div>
+
+      <nav class="home-grid" aria-label="Main categories">
+        <button class="cat-card cat-card--disasters" data-nav="screen-disasters">
+          <div class="cat-card__icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 50 L20 30 L28 38 L40 18 L56 50 Z"/>
+              <path d="M8 50 L56 50"/>
+              <circle cx="46" cy="14" r="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="cat-card__text">
+            <h2>Disasters</h2>
+            <p>Earthquakes · Tsunamis · Typhoons</p>
+          </div>
+          <span class="cat-card__arrow">→</span>
+        </button>
+
+        <button class="cat-card cat-card--health" data-nav="screen-health">
+          <div class="cat-card__icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="10" y="18" width="44" height="32" rx="3"/>
+              <path d="M32 26 L32 42 M24 34 L40 34"/>
+              <path d="M22 18 L22 14 L42 14 L42 18"/>
+            </svg>
+          </div>
+          <div class="cat-card__text">
+            <h2>Health</h2>
+            <p>Ambulance · Hospitals · Pharmacy</p>
+          </div>
+          <span class="cat-card__arrow">→</span>
+        </button>
+
+        <button class="cat-card cat-card--crime" data-nav="screen-crime">
+          <div class="cat-card__icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M32 8 L52 16 L52 32 C52 44 32 56 32 56 C32 56 12 44 12 32 L12 16 Z"/>
+              <path d="M24 32 L30 38 L42 26"/>
+            </svg>
+          </div>
+          <div class="cat-card__text">
+            <h2>Crime &amp; Lost</h2>
+            <p>Theft · Lost passport · Police</p>
+          </div>
+          <span class="cat-card__arrow">→</span>
+        </button>
+      </nav>
+
+      <div class="home-secondary">
+        <button class="quick-link" data-nav="screen-map">
+          <span class="quick-link__icon">📍</span>
+          <span class="quick-link__label">Nearby Help</span>
+          <span class="quick-link__hint">Shelters · hospitals</span>
+        </button>
+        <button class="quick-link" data-nav="screen-card">
+          <span class="quick-link__icon">⊟</span>
+          <span class="quick-link__label">My Card</span>
+          <span class="quick-link__hint">Tap to set up</span>
+        </button>
+        <button class="quick-link" data-nav="screen-phrases">
+          <span class="quick-link__icon">あ</span>
+          <span class="quick-link__label">JP Phrases</span>
+          <span class="quick-link__hint">Show to locals</span>
+        </button>
+      </div>
+
+      <div class="home-numbers">
+        <p class="home-numbers__label">Free emergency numbers in Japan</p>
+        <div class="home-numbers__row">
+          <a href="tel:119" class="num-pill"><strong>119</strong><span>Ambulance · Fire</span></a>
+          <a href="tel:110" class="num-pill"><strong>110</strong><span>Police</span></a>
+          <a href="tel:118" class="num-pill"><strong>118</strong><span>Coast Guard</span></a>
+        </div>
+      </div>
+
+      <footer class="home-foot">
+        <p>Content based on official sources: Tokyo Metropolitan Government, Fire and Disaster Management Agency (FDMA), Japan Meteorological Agency (JMA).</p>
+      </footer>
+    </section>
+
+    <!-- ==================== SCREEN: DISASTERS ==================== -->
+    <section id="screen-disasters" class="screen">
+      <div class="section-intro section-intro--disasters">
+        <span class="section-intro__tag">DISASTERS</span>
+        <h1>When the ground shakes or the sky breaks.</h1>
+        <p>Japan sits on the Ring of Fire — about 1,500 earthquakes a year, plus typhoon season every summer. Most are minor. But knowing what to do takes 10 minutes and may save your life.</p>
+      </div>
+
+      <ul class="sub-grid">
+        <li><button class="sub-tile sub-tile--disasters" data-nav="screen-earthquake">
+          <span class="sub-tile__emoji">🌍</span>
+          <span class="sub-tile__num">01 · Earthquakes</span>
+          <span class="sub-tile__title">Drop, Cover, Hold On</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--disasters" data-nav="screen-tsunami">
+          <span class="sub-tile__emoji">🌊</span>
+          <span class="sub-tile__num">02 · Tsunamis</span>
+          <span class="sub-tile__title">Run uphill. Don't wait.</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--disasters" data-nav="screen-typhoon">
+          <span class="sub-tile__emoji">🌀</span>
+          <span class="sub-tile__num">03 · Typhoons</span>
+          <span class="sub-tile__title">Stay inside. Wait it out.</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--disasters" data-nav="screen-shelters">
+          <span class="sub-tile__emoji">🏫</span>
+          <span class="sub-tile__num">04 · Shelters</span>
+          <span class="sub-tile__title">Read evacuation signage</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--disasters" data-nav="screen-alerts">
+          <span class="sub-tile__emoji">📡</span>
+          <span class="sub-tile__num">05 · Alerts</span>
+          <span class="sub-tile__title">What the alarms mean</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--disasters" data-nav="screen-after">
+          <span class="sub-tile__emoji">✓</span>
+          <span class="sub-tile__num">06 · After</span>
+          <span class="sub-tile__title">Find family, get help</span>
+        </button></li>
+      </ul>
+    </section>
+
+    <!-- ==================== SCREEN: EARTHQUAKE (full content) ==================== -->
+    <section id="screen-earthquake" class="screen">
+      <div class="article-head article-head--disasters">
+        <span class="article-head__cat">DISASTERS · 01</span>
+        <h1>Earthquakes</h1>
+        <p>Japan has roughly 1,500 earthquakes a year. Most are tiny. The few that aren't, you'll never forget. Modern Japanese buildings are designed to sway, not collapse — staying calm and staying inside is almost always the right move.</p>
+      </div>
+
+      <!-- During -->
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--now">⚠ DURING THE EARTHQUAKE</span>
+        <h2>Drop. Cover. Hold on.</h2>
+        <p class="protocol__lead">Three actions. Memorize them. They are the global standard and the Japanese government's official advice.</p>
+
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__n">1</span>
+            <div>
+              <h3>Drop</h3>
+              <p>Immediately get down on your hands and knees, before the shaking knocks you off your feet. From this position you can crawl to shelter.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">2</span>
+            <div>
+              <h3>Cover</h3>
+              <p>Get under a sturdy table or desk. If there isn't one, crawl next to an interior wall, away from windows. Cover your head and neck with your arms. <strong>Do not stand in doorways</strong> — that advice is outdated.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">3</span>
+            <div>
+              <h3>Hold on</h3>
+              <p>Hold onto whatever covers you. If it moves, move with it. Stay there until the shaking fully stops.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Where you are -->
+      <div class="protocol">
+        <span class="protocol__tag">📍 BASED ON WHERE YOU ARE</span>
+        <h2>Different places, same principle</h2>
+
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>🏨 In a hotel or building</h3>
+            <p>Stay inside. <strong>Never use the elevator.</strong> Don't run for the stairs during the shaking — falling debris concentrates near doorways and stairwells. Drop, cover, hold on where you are.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🚇 On a train or subway</h3>
+            <p>The train will brake automatically — that's a safety feature. Hold the strap or rail firmly, lower your body. Stay seated if you're seated. <strong>Wait for the staff's instructions.</strong> Do not try to exit on your own.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🏬 In a shop or restaurant</h3>
+            <p>Move away from windows and shelves. Get under a table. The staff is trained — follow their instructions. Don't rush to the exit.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🚶 On the street</h3>
+            <p>Move away from buildings, walls, power lines and vending machines (they weigh a ton). Go to an open space — a park, a plaza. Cover your head with a bag or your arms.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🛗 In an elevator</h3>
+            <p>Press <strong>every floor button</strong>. Get out at the first floor that opens. If trapped, press the help button and wait.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🚗 In a car</h3>
+            <p>Slow down, pull to the left side of the road, away from trees and overhead wires. Turn off the engine but <strong>leave the key in the ignition</strong> and don't lock the door — emergency crews may need to move it.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Myths -->
+      <div class="protocol protocol--warning">
+        <span class="protocol__tag protocol__tag--warn">❌ DANGEROUS MYTHS</span>
+        <h2>Forget what you've heard</h2>
+        <ul class="myth-list">
+          <li><strong>"Stand in a doorway."</strong> False in modern Japan. Doorways aren't structurally stronger and you'll lose your balance.</li>
+          <li><strong>"Run outside."</strong> Most injuries come from moving. Glass, signs and tiles fall during shaking — stay covered.</li>
+          <li><strong>"Triangle of life."</strong> Debunked by every official rescue agency. Stick with Drop, Cover, Hold on.</li>
+        </ul>
+      </div>
+
+      <!-- After -->
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--after">✓ AFTER THE SHAKING STOPS</span>
+        <h2>What to do next</h2>
+        <ol class="after-list">
+          <li>Check yourself for injuries. Then look at your surroundings.</li>
+          <li><strong>Put on shoes</strong> before walking — broken glass everywhere.</li>
+          <li>Open a door or window to secure an exit — frames can warp shut.</li>
+          <li>Expect aftershocks. Sometimes stronger than the first quake.</li>
+          <li><strong>If you're near the coast or felt long shaking (20+ seconds):</strong> assume tsunami risk and head uphill immediately. Don't wait for an official warning.</li>
+          <li>Use the stairs, never the elevator.</li>
+          <li>Use LINE, WhatsApp or the <a href="#" data-nav="screen-after">171 system</a> instead of calling — phone lines will be jammed.</li>
+        </ol>
+      </div>
+
+      <!-- Phone alert -->
+      <div class="alert-box">
+        <h2>📱 What that loud phone alarm means</h2>
+        <p>Your phone may blast a piercing alarm seconds before a big quake hits — even in silent mode. The screen shows <strong>緊急地震速報</strong> <span class="romaji">(Kinkyū jishin sokuhō — Emergency Earthquake Alert)</span>.</p>
+        <p class="alert-box__strong">You have seconds, not minutes. Drop, cover, hold on. Do not check the phone first.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: TSUNAMI ==================== -->
+    <section id="screen-tsunami" class="screen">
+      <div class="article-head article-head--disasters">
+        <span class="article-head__cat">DISASTERS · 02</span>
+        <h1>Tsunamis</h1>
+        <p>A tsunami is an extremely fast, large sea wave that may follow an earthquake. They can hit within minutes, reach unexpected inland distances, and arrive in multiple waves over hours. Even shallow water (50cm) can knock you down. Acting fast and high saves your life.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--now">⚠ WHEN TO RUN — DO NOT WAIT FOR AN ALERT</span>
+        <h2>Signs of immediate danger</h2>
+        <ul class="after-list">
+          <li><strong>Strong or long earthquake near the coast</strong> (shaking lasting 20+ seconds) — assume tsunami risk and evacuate.</li>
+          <li><strong>The sea suddenly retreats</strong> exposing the seabed — this is the wave drawing water before striking.</li>
+          <li><strong>Sirens or loudspeakers</strong> from city authorities.</li>
+          <li><strong>JMA alert on your phone</strong> with the loud emergency sound.</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--now">🏃 WHAT TO DO — IMMEDIATELY</span>
+        <h2>Run uphill. Run inland.</h2>
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__n">1</span>
+            <div>
+              <h3>Go high, go now</h3>
+              <p>Move to elevated ground or the upper floor of a sturdy concrete building. If you see a green and white pictogram of a person running uphill — that's the evacuation sign. Follow it.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">2</span>
+            <div>
+              <h3>Walk, don't drive</h3>
+              <p>Roads will jam or break. On foot you can always get through. Take only what's essential — your phone, passport, the clothes you have on.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">3</span>
+            <div>
+              <h3>Stay away from rivers</h3>
+              <p>Tsunamis travel up rivers fast. A river inlet is not safer than the coast.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">4</span>
+            <div>
+              <h3>Do not return until officials say so</h3>
+              <p>The first wave is often not the biggest. A second or third may follow hours later. There is also a <strong>drawback wave</strong> — water pulling back to sea — that can sweep entire buildings away.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📡 JMA TSUNAMI ALERT LEVELS</span>
+        <h2>What the warning means</h2>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>Tsunami Advisory</h3>
+            <p>Expected waves up to <strong>1m</strong>. Stay out of the water, leave beaches.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Tsunami Warning</h3>
+            <p>Expected waves up to <strong>3m</strong>. Evacuate to higher ground immediately.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Major Tsunami Warning</h3>
+            <p>Waves of <strong>3m or more</strong>. Extreme danger. Run, don't pack.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <h2>📍 Tokyo coastal areas to watch</h2>
+        <p>Tokyo Bay protects most of the city, but low-lying coastal districts can still flood. If you're in <strong>Odaiba, Toyosu, Tsukishima, Kasai Rinkai, or anywhere on Tokyo Bay</strong> when a strong earthquake hits, move inland or to a high floor right away.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: TYPHOON ==================== -->
+    <section id="screen-typhoon" class="screen">
+      <div class="article-head article-head--disasters">
+        <span class="article-head__cat">DISASTERS · 03</span>
+        <h1>Typhoons &amp; floods</h1>
+        <p>Typhoon season in Japan runs from <strong>June to October</strong>, with peak in August–September. Unlike earthquakes, you'll always have days of warning. The danger is in ignoring it — strong winds, flooded streets, and total transport shutdown.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📅 DAYS BEFORE — PREPARE</span>
+        <h2>Once you know one is coming</h2>
+        <ul class="after-list">
+          <li>Stock <strong>2–3 days of water, snacks, and a power bank</strong>. Convenience stores get cleaned out fast.</li>
+          <li>Charge every device. Power cuts are common.</li>
+          <li><strong>Cancel outdoor plans.</strong> Hiking, Mt. Fuji, boat trips — all dangerous.</li>
+          <li>Check JMA: <em>"taifū gō X"</em> (台風X号) is the typhoon number. Lower central pressure (hPa) means stronger storm.</li>
+          <li>If flying out, check your airline <strong>before going to the airport</strong> — mass cancellations are normal.</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--now">⚠ DURING THE STORM</span>
+        <h2>Stay inside. Wait it out.</h2>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>🏨 In your hotel</h3>
+            <p>Close curtains and stay away from windows — they can shatter from wind pressure. Hotel staff will guide you if evacuation is needed.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🚆 Transport</h3>
+            <p>Trains stop hours in advance ("planned suspension" / 計画運休 <span class="romaji">keikaku unkyū</span>). Shinkansen, JR, metro — all can pause 12–24h. Don't try to travel.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🌊 Flooding</h3>
+            <p>Do not walk through water where you can't see the ground. Manhole covers wash away. Subways flood from the entrances down.</p>
+          </div>
+          <div class="loc-card">
+            <h3>⚡ Power outages</h3>
+            <p>Common in strong typhoons. Use your phone flashlight sparingly. Free Wi-Fi network "00000JAPAN" auto-activates in disasters.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📡 JMA WARNING LEVELS</span>
+        <h2>From watch to "this is unprecedented"</h2>
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__n">1</span>
+            <div>
+              <h3>Advisory (注意報 · <span class="romaji">chūihō</span>)</h3>
+              <p>A disaster <em>may</em> happen. Pay attention to updates.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">2</span>
+            <div>
+              <h3>Warning (警報 · <span class="romaji">keihō</span>)</h3>
+              <p>Serious disaster risk. Prepare to evacuate. Elderly, children, and those needing help should start moving.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">3</span>
+            <div>
+              <h3>Emergency Warning (特別警報 · <span class="romaji">tokubetsu keihō</span>)</h3>
+              <p>Once-in-decades disaster underway. Evacuate now. If too late to leave, go to the highest, strongest part of the building you're in.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: SHELTERS ==================== -->
+    <section id="screen-shelters" class="screen">
+      <div class="article-head article-head--disasters">
+        <span class="article-head__cat">DISASTERS · 04</span>
+        <h1>Shelters &amp; signs</h1>
+        <p>Japan has a clear network of evacuation locations marked with universal green-and-white pictograms. They're free, open to everyone regardless of nationality, and provide basic food, water, and a place to sleep after a disaster.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🏃 THREE TYPES OF EVACUATION PLACES</span>
+        <h2>Know what each sign means</h2>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>🟢 Evacuation Site (避難場所 · <span class="romaji">hinan basho</span>)</h3>
+            <p>An <strong>open space</strong> — park, schoolyard, plaza — where you first run to escape fire or building collapse. <em>Temporary</em>. You don't stay overnight here.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🏫 Evacuation Shelter (避難所 · <span class="romaji">hinanjo</span>)</h3>
+            <p>A <strong>building</strong> — usually a school gym or community center — where you can stay days or weeks if your hotel is unsafe. Provides blankets, water, food (after a few days), toilets.</p>
+          </div>
+          <div class="loc-card">
+            <h3>🌊 Tsunami Evacuation Building</h3>
+            <p>A tall reinforced building near the coast where you can climb to the roof if there's no time to reach higher ground. Marked with a specific blue/green pictogram of a person running up to a building.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <h2>📍 How to find them right now</h2>
+        <p>Open <strong>Google Maps</strong> and search "evacuation shelter" or "避難所". Each Tokyo ward (Shibuya, Shinjuku, Minato…) also publishes its own hazard map online — search "[ward name] hazard map English".</p>
+        <p class="alert-box__strong">Tip: when you check into your hotel, ask the front desk where the nearest <em>hinanjo</em> (避難所) is. Note the direction. It takes 30 seconds and might save a panic later.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🤝 ONCE INSIDE A SHELTER</span>
+        <h2>What to expect</h2>
+        <ul class="after-list">
+          <li>Shelters are <strong>free and open to anyone</strong>, including tourists without insurance or residency.</li>
+          <li>It can take <strong>2–3 days</strong> for food and full supplies to arrive — bring your own snacks if you can.</li>
+          <li>Privacy is minimal — everyone shares a large hall.</li>
+          <li>Keep noise down. Follow staff instructions. Help your neighbors.</li>
+          <li>Smoking is allowed only in designated areas.</li>
+          <li>Don't drive there — walk. Roads will be needed for emergency services.</li>
+          <li>Electricity, water, and gas may be cut off. Stay phone-charged when possible.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: ALERTS ==================== -->
+    <section id="screen-alerts" class="screen">
+      <div class="article-head article-head--disasters">
+        <span class="article-head__cat">DISASTERS · 05</span>
+        <h1>Alerts &amp; warnings</h1>
+        <p>Your phone will scream at you, the city's loudspeakers will blare, and the TV will flash kanji you don't understand. Here's how to tell what's actually happening.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--now">📱 THE PHONE ALARM (J-ALERT)</span>
+        <h2>That terrifying sound</h2>
+        <p class="protocol__lead">When a major earthquake, tsunami, or missile launch is detected, every phone connected to Japanese networks blasts a piercing chime — even on silent. The screen shows kanji in red.</p>
+
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>緊急地震速報</h3>
+            <p class="romaji" style="margin:0 0 0.4rem">Kinkyū jishin sokuhō</p>
+            <p><strong>Emergency Earthquake Alert</strong> — strong shaking expected in seconds. Drop, cover, hold on. Now.</p>
+          </div>
+          <div class="loc-card">
+            <h3>津波警報</h3>
+            <p class="romaji" style="margin:0 0 0.4rem">Tsunami keihō</p>
+            <p><strong>Tsunami Warning</strong> — large wave expected. Go to higher ground immediately.</p>
+          </div>
+          <div class="loc-card">
+            <h3>大雨特別警報</h3>
+            <p class="romaji" style="margin:0 0 0.4rem">Ōame tokubetsu keihō</p>
+            <p><strong>Heavy Rain Emergency</strong> — historic flooding underway. Evacuate or go to a high floor.</p>
+          </div>
+          <div class="loc-card">
+            <h3>避難指示</h3>
+            <p class="romaji" style="margin:0 0 0.4rem">Hinan shiji</p>
+            <p><strong>Evacuation Order</strong> — leave now, follow signs to the nearest shelter.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📲 APPS TO INSTALL BEFORE YOU FLY</span>
+        <h2>Official sources in English</h2>
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__n">1</span>
+            <div>
+              <h3>Safety tips</h3>
+              <p>Made by the Japan Tourism Agency. <strong>14 languages.</strong> Real-time alerts for earthquakes, tsunamis, eruptions, weather. The single most useful app for tourists.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">2</span>
+            <div>
+              <h3>NHK World</h3>
+              <p>Japan's public broadcaster in English. Live news, breaking disaster updates, video coverage.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">3</span>
+            <div>
+              <h3>Disaster Preparedness Tokyo</h3>
+              <p>Made by Tokyo Metropolitan Government. 5 languages. Local hazard maps, shelter locations, simulations.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">4</span>
+            <div>
+              <h3>Yurekuru Call</h3>
+              <p>Earthquake early warning, very fast. Japanese-language alerts but the loud sound is universal.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="alert-box">
+        <h2>📻 If the network goes down</h2>
+        <p>After a major quake, mobile networks get jammed for hours. Two backup channels:</p>
+        <ul style="margin:0;padding-left:1.2em">
+          <li><strong>NHK Radio 1 (AM 594 kHz in Tokyo)</strong> — official disaster broadcasts.</li>
+          <li><strong>Hotel staff and station announcements</strong> — Japan's offline infrastructure works.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: AFTER ==================== -->
+    <section id="screen-after" class="screen">
+      <div class="article-head article-head--disasters">
+        <span class="article-head__cat">DISASTERS · 06</span>
+        <h1>After the disaster</h1>
+        <p>The shaking stopped, the storm passed. Now you need to find people, share that you're safe, and figure out what's next. Japan has specific systems built for this — they're not obvious unless someone tells you.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--after">✓ TELL YOUR FAMILY YOU'RE OK</span>
+        <h2>Phone lines will be jammed</h2>
+        <p class="protocol__lead">After any major disaster, mobile and landline networks get overloaded by millions of simultaneous calls. Regular calls won't go through for hours. Use one of these instead:</p>
+
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__n">1</span>
+            <div>
+              <h3>Messaging apps first</h3>
+              <p><strong>LINE, WhatsApp, Telegram, iMessage</strong> use much less bandwidth than calls and usually work even when phone calls fail.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">2</span>
+            <div>
+              <h3>NTT 171 message system</h3>
+              <p>Dial <strong>171</strong> from any Japanese phone. Press 1 to record a message, 2 to play back. Your family abroad can listen via <strong>web171.jp</strong>. Free during disasters.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">3</span>
+            <div>
+              <h3>J-anpi safety search</h3>
+              <p>Website <strong>anpi.jp</strong> lets anyone (including family abroad) search by phone number or name to find safety status. Available in English.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📶 GET BACK ONLINE — 00000JAPAN</span>
+        <h2>Free emergency Wi-Fi</h2>
+        <p>During major disasters, Japan's carriers automatically activate a free, open Wi-Fi network called <strong>00000JAPAN</strong> (five zeros + JAPAN). It appears in your Wi-Fi list — connect without password.</p>
+        <p style="color:var(--ink-soft);margin-bottom:0">It's unencrypted, so don't bank or shop on it — but messaging and maps work fine.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🏥 CONTACT YOUR EMBASSY</span>
+        <h2>If you need help leaving or replacing documents</h2>
+        <p>After a major disaster, embassies set up <strong>multilingual support centers</strong> to help with lost passports, emergency travel docs, evacuation flights, and contacting your government. Contact your country's embassy in Tokyo as soon as you're safe.</p>
+      </div>
+
+      <div class="alert-box">
+        <h2>⚠ Aftershocks can last weeks</h2>
+        <p>A magnitude 7+ earthquake is followed by hundreds of aftershocks, some strong enough to collapse already-weakened buildings. For 2–3 days after a major quake:</p>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>Avoid old or visibly damaged buildings.</li>
+          <li>Keep your shoes on indoors (broken glass).</li>
+          <li>Keep your phone and a small bag packed in case you need to evacuate fast.</li>
+          <li>Trust JMA — they'll tell you when the worst is past.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: HEALTH ==================== -->
+    <section id="screen-health" class="screen">
+      <div class="section-intro section-intro--health">
+        <span class="section-intro__tag">HEALTH</span>
+        <h1>If you get sick or hurt.</h1>
+        <p>Japan's healthcare is excellent, but as a tourist you pay for it — keep your travel insurance details handy. For real emergencies, call 119 (works from any phone, free).</p>
+      </div>
+
+      <ul class="sub-grid">
+        <li><button class="sub-tile sub-tile--health" data-nav="screen-call-119">
+          <span class="sub-tile__emoji">📞</span>
+          <span class="sub-tile__num">01 · Call 119</span>
+          <span class="sub-tile__title">What they will ask</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--health" data-nav="screen-symptoms-adult">
+          <span class="sub-tile__emoji">🚑</span>
+          <span class="sub-tile__num">02 · Adults</span>
+          <span class="sub-tile__title">When to call — symptoms</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--health" data-nav="screen-symptoms-child">
+          <span class="sub-tile__emoji">👶</span>
+          <span class="sub-tile__num">03 · Children</span>
+          <span class="sub-tile__title">When to call — under 15</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--health" data-nav="screen-heat">
+          <span class="sub-tile__emoji">☀️</span>
+          <span class="sub-tile__num">04 · Heat illness</span>
+          <span class="sub-tile__title">The summer killer</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--health" data-nav="screen-hospitals">
+          <span class="sub-tile__emoji">🏥</span>
+          <span class="sub-tile__num">05 · Hospitals</span>
+          <span class="sub-tile__title">English-speaking in Tokyo</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--health" data-nav="screen-pharmacies">
+          <span class="sub-tile__emoji">💊</span>
+          <span class="sub-tile__num">06 · Pharmacy</span>
+          <span class="sub-tile__title">Drugstores &amp; what to ask</span>
+        </button></li>
+      </ul>
+    </section>
+
+    <!-- Sample: How to call 119 (full content from the PDF) -->
+    <section id="screen-call-119" class="screen">
+      <div class="article-head article-head--health">
+        <span class="article-head__cat">HEALTH · 01</span>
+        <h1>How to call 119</h1>
+        <p>If you need an ambulance or fire service, dial <strong>119</strong>. The service is free and available to anyone in Japan, regardless of nationality or insurance. The operator will ask you a sequence of questions — answer slowly and calmly.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📞 IF YOU CAN, ASK A LOCAL TO CALL</span>
+        <p style="margin:0">If there are Japanese-speaking people nearby, ask them to call for you. It speeds everything up.</p>
+      </div>
+
+      <ol class="dialog">
+        <li class="dialog__turn dialog__turn--them">
+          <span class="dialog__who">119 operator</span>
+          <p>"Fire or medical emergency?"<br><span class="dialog__jp">火事ですか、救急ですか？</span><br><span class="romaji">Kaji desu ka, kyūkyū desu ka?</span></p>
+        </li>
+        <li class="dialog__turn dialog__turn--you">
+          <span class="dialog__who">You</span>
+          <p>"Medical emergency."<br><span class="dialog__jp">救急です。</span><br><span class="romaji">Kyūkyū desu.</span></p>
+        </li>
+        <li class="dialog__turn dialog__turn--them">
+          <span class="dialog__who">Operator</span>
+          <p>"Where is the location?"<br><span class="dialog__jp">住所はどこですか？</span><br><span class="romaji">Jūsho wa doko desu ka?</span></p>
+        </li>
+        <li class="dialog__turn dialog__turn--you">
+          <span class="dialog__who">You</span>
+          <p>Give the address. If you don't know it, describe a nearby building, intersection, or store. Big chains (Lawson, 7-Eleven, FamilyMart) make great landmarks.</p>
+        </li>
+        <li class="dialog__turn dialog__turn--them">
+          <span class="dialog__who">Operator</span>
+          <p>"What happened?"<br><span class="dialog__jp">どうしましたか？</span><br><span class="romaji">Dō shimashita ka?</span></p>
+        </li>
+        <li class="dialog__turn dialog__turn--you">
+          <span class="dialog__who">You</span>
+          <p>Describe the symptoms in simple English. "Chest pain." "Bleeding." "Unconscious." Keep it short.</p>
+        </li>
+        <li class="dialog__turn dialog__turn--them">
+          <span class="dialog__who">Operator</span>
+          <p>"How old? Your name and phone?"<br><span class="dialog__jp">年齢は？お名前と電話番号は？</span><br><span class="romaji">Nenrei wa? O-namae to denwa-bangō wa?</span></p>
+        </li>
+        <li class="dialog__turn dialog__turn--you">
+          <span class="dialog__who">You</span>
+          <p>Give the patient's age (approximate is fine), your name, and a phone number where the crew can call back if they can't find you.</p>
+        </li>
+      </ol>
+
+      <div class="alert-box">
+        <h2>Prepare these things while you wait</h2>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>Passport</li>
+          <li>Cash or credit card (you'll pay at the hospital)</li>
+          <li>Any current medication you're taking</li>
+          <li>Notes on what happened and any changes before the ambulance arrived</li>
+        </ul>
+        <p style="margin-top:1em"><strong>Tip:</strong> if you have someone with you, send them out to the street to wave the ambulance down — finding the exact address in Tokyo can take time.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🗣️ USEFUL PHRASES TO DESCRIBE SYMPTOMS</span>
+        <h2>Show your phone to anyone helping you</h2>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Please call an ambulance.</p>
+          <p class="mini-phrase__jp">救急車を呼んでください。</p>
+          <p class="mini-phrase__romaji">Kyūkyūsha o yonde kudasai.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">My chest hurts.</p>
+          <p class="mini-phrase__jp">胸が痛いです。</p>
+          <p class="mini-phrase__romaji">Mune ga itai desu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I can't breathe well.</p>
+          <p class="mini-phrase__jp">息が苦しいです。</p>
+          <p class="mini-phrase__romaji">Iki ga kurushii desu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I'm bleeding heavily.</p>
+          <p class="mini-phrase__jp">大量に出血しています。</p>
+          <p class="mini-phrase__romaji">Tairyō ni shukketsu shite imasu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I am allergic to…</p>
+          <p class="mini-phrase__jp">…にアレルギーがあります。</p>
+          <p class="mini-phrase__romaji">…ni arerugī ga arimasu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I take this medicine.</p>
+          <p class="mini-phrase__jp">この薬を飲んでいます。</p>
+          <p class="mini-phrase__romaji">Kono kusuri o nonde imasu.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: SYMPTOMS ADULT ==================== -->
+    <section id="screen-symptoms-adult" class="screen">
+      <div class="article-head article-head--health">
+        <span class="article-head__cat">HEALTH · 02</span>
+        <h1>When to call an ambulance — adults</h1>
+        <p>The Fire and Disaster Management Agency lists these symptoms as "do not hesitate, call 119." Source: official FDMA guide. When in doubt, call. The service is free.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🧠 HEAD / FACE / SPEECH</span>
+        <ul class="after-list">
+          <li>Sudden severe headache</li>
+          <li>Sudden high fever with confusion</li>
+          <li>Severe dizziness — can't stand without support</li>
+          <li>One side of the face becomes numb or hard to move</li>
+          <li>Facial asymmetry when smiling — one side droops</li>
+          <li>Slurred speech, can't get words out properly</li>
+          <li>Sudden tunnel vision or double vision</li>
+          <li>Skin or lips clearly turning a wrong color</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">❤️ CHEST &amp; BREATHING</span>
+        <ul class="after-list">
+          <li>Sudden severe chest pain</li>
+          <li>Pressure or tightness in the center of the chest lasting 2–3 minutes</li>
+          <li>Sudden shortness of breath, difficulty breathing</li>
+          <li>Pain that moves around the chest or back</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🤰 ABDOMEN</span>
+        <ul class="after-list">
+          <li>Sudden severe abdominal pain</li>
+          <li>Continuous severe abdominal pain that won't ease</li>
+          <li>Vomiting blood</li>
+          <li>Blood in stool, or completely black stool</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🦵 LIMBS &amp; OTHER</span>
+        <ul class="after-list">
+          <li>Sudden numbness anywhere</li>
+          <li>Sudden weakness in one arm or leg</li>
+          <li>Severe nausea with cold sweats</li>
+          <li>Food stuck in the throat, can't breathe</li>
+          <li>Swallowed something dangerous and lost consciousness</li>
+          <li>Unconscious or barely responsive — call immediately</li>
+          <li>Severe exhaustion, can't get up</li>
+          <li>Convulsions that won't stop</li>
+          <li>Unconscious even after a seizure ended</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🚗 ACCIDENT / INJURY</span>
+        <ul class="after-list">
+          <li>Traffic accident with strong impact</li>
+          <li>Near-drowning</li>
+          <li>Fall from a height</li>
+          <li>Heavy bleeding from any injury</li>
+          <li>Extensive burns</li>
+        </ul>
+      </div>
+
+      <div class="alert-box">
+        <h2>⚠ When in doubt — call</h2>
+        <p>Anything that feels seriously wrong, anything <em>different from normal</em> — call 119. Operators are trained to triage. They will not be angry at a false alarm. The service is free regardless of nationality or insurance status.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: SYMPTOMS CHILD ==================== -->
+    <section id="screen-symptoms-child" class="screen">
+      <div class="article-head article-head--health">
+        <span class="article-head__cat">HEALTH · 03</span>
+        <h1>When to call — children (under 15)</h1>
+        <p>For babies and children, anything that looks different from normal is reason to call. Their condition can deteriorate fast. Call 119 if you see any of these.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">👶 BABIES UNDER 3 MONTHS</span>
+        <p style="margin:0">Any sign that something is wrong with a baby this young — call 119. Their warning signs are subtle and time matters.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">😨 FACE &amp; BREATHING</span>
+        <ul class="after-list">
+          <li>Lips turning blue or purple</li>
+          <li>Skin clearly the wrong color</li>
+          <li>Weak or shallow breathing</li>
+          <li>Violent coughing, wheezing, struggling to breathe</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🧠 HEAD &amp; CONSCIOUSNESS</span>
+        <ul class="after-list">
+          <li>Headache combined with convulsions or seizure</li>
+          <li>Hit head hard, bleeding won't stop, or unconscious</li>
+          <li>Unconscious (no response) or drowsy/confused</li>
+          <li>Continuous seizures, or unconscious even after a seizure ends</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🤢 STOMACH</span>
+        <ul class="after-list">
+          <li>Severe vomiting or diarrhea, can't keep liquids down, confused</li>
+          <li>Severe stomach pain, the child is in obvious distress</li>
+          <li>Vomiting that won't stop</li>
+          <li>Bloody stool</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🦵 LIMBS / ALLERGIC REACTION</span>
+        <ul class="after-list">
+          <li>Limbs gone rigid or stiff</li>
+          <li><strong>Full-body hives</strong> + pale face after an insect bite (anaphylaxis)</li>
+          <li>Severely painful burn, or extensive burn</li>
+          <li>Choked on something, struggling to breathe or unconscious</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🚗 ACCIDENTS</span>
+        <ul class="after-list">
+          <li>Traffic accident with strong impact</li>
+          <li>Near-drowning</li>
+          <li>Fall from a height</li>
+        </ul>
+      </div>
+
+      <div class="alert-box">
+        <h2>👨‍👩‍👧 Parent's instinct counts</h2>
+        <p>If you look at your child and something feels <em>really wrong</em> — even if you can't say exactly what — call. Operators understand "my child is not acting right." That's enough.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: HEAT ILLNESS ==================== -->
+    <section id="screen-heat" class="screen">
+      <div class="article-head article-head--health">
+        <span class="article-head__cat">HEALTH · 04</span>
+        <h1>Heat illness (熱中症 · <span class="romaji">netchūshō</span>)</h1>
+        <p>Tokyo's summer is brutal: temperatures often exceed 35°C / 95°F with extreme humidity. <strong>Over 40,000 people are hospitalized for heat illness in Japan every year.</strong> Tourists from cooler climates are at high risk because they underestimate it.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">⚠ EARLY SIGNS</span>
+        <h2>Stop and rest the moment you notice</h2>
+        <ul class="after-list">
+          <li>Dizziness, light-headedness</li>
+          <li>Heavy sweating, cold and clammy skin</li>
+          <li>Headache, nausea</li>
+          <li>Muscle cramps</li>
+          <li>Body feels unusually heavy, weak, exhausted</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--warn">🚨 CALL 119 IMMEDIATELY IF</span>
+        <ul class="after-list">
+          <li>The person <strong>can't drink water on their own</strong></li>
+          <li>The person is too weak to walk or stand</li>
+          <li>Consciousness is unclear, confusion, doesn't respond normally</li>
+          <li>Full-body convulsions</li>
+          <li>High body temperature with hot, dry skin (sweating has stopped)</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag protocol__tag--after">✓ FIRST AID</span>
+        <h2>What to do while waiting</h2>
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__n">1</span>
+            <div>
+              <h3>Move to a cooler place</h3>
+              <p>Air-conditioned shop, station, café, anywhere indoors. If outside is the only option, find shade and a fan.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">2</span>
+            <div>
+              <h3>Loosen clothing</h3>
+              <p>Open shirt, remove belt, take off any tight items. Lay the person down.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">3</span>
+            <div>
+              <h3>Cool the body fast</h3>
+              <p>Cold packs or ice on the <strong>neck, armpits, and groin</strong> — areas where large blood vessels run close to the surface. Wet cloth and a fan also work.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">4</span>
+            <div>
+              <h3>Hydrate if they can swallow</h3>
+              <p>Small sips of water with salt, or a sports drink (Pocari Sweat or Aquarius — sold in every convenience store). <strong>Never force liquid into someone confused or unconscious.</strong></p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">☀️ PREVENTION</span>
+        <h2>How locals avoid it</h2>
+        <ul class="after-list">
+          <li>Drink water <strong>before you feel thirsty</strong> — once you're thirsty you're already dehydrated.</li>
+          <li>Walk on the shady side of the street. Tokyo is full of arcades and underground passages — use them.</li>
+          <li>Loose, light, breathable clothing. A hat or umbrella (locals use parasols).</li>
+          <li>Take breaks in air-conditioned places every hour. Convenience stores and department stores are your refuge.</li>
+          <li>Buy salt candies or "shio-tabe" (塩飴) at any convenience store — Japan's heatwave hack.</li>
+          <li>Avoid heavy outdoor activity 11:00–16:00.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: HOSPITALS ==================== -->
+    <section id="screen-hospitals" class="screen">
+      <div class="article-head article-head--health">
+        <span class="article-head__cat">HEALTH · 05</span>
+        <h1>English-speaking hospitals in Tokyo</h1>
+        <p>For minor issues, look for a <strong>clinic (クリニック)</strong> — faster and cheaper than a hospital. For real emergencies, go to a hospital's emergency department or call 119.</p>
+      </div>
+
+      <div class="alert-box">
+        <h2>💴 You will pay out of pocket</h2>
+        <p>Japan's national health insurance doesn't cover tourists. Expect rough costs:</p>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>Basic clinic visit: <strong>¥5,000–10,000</strong></li>
+          <li>Emergency room: <strong>¥30,000–50,000+</strong></li>
+          <li>One night admitted: <strong>¥100,000+</strong></li>
+        </ul>
+        <p class="alert-box__strong">Keep every receipt. Submit to your travel insurance when home.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🏥 HOSPITALS WITH ENGLISH-SPEAKING STAFF</span>
+        <h2>Reliable picks in central Tokyo</h2>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>St. Luke's International Hospital</h3>
+            <p><strong>Tsukiji.</strong> Large general hospital, English on most departments, 24h emergency. Tel: 03-3541-5151.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Tokyo Medical and Surgical Clinic</h3>
+            <p><strong>Toranomon.</strong> Founded for the foreign community, doctors trained abroad. Tel: 03-3436-3028.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Sanno Hospital</h3>
+            <p><strong>Akasaka.</strong> International patients service, full range of specialties. Tel: 03-3402-3151.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Seibo International Catholic Hospital</h3>
+            <p><strong>Shimo-Ochiai.</strong> Long history of foreign-friendly care, multilingual. Tel: 03-3951-1111.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Tokyo Midtown Clinic</h3>
+            <p><strong>Roppongi.</strong> Upscale clinic, English fully supported. Tel: 03-5413-7911.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Hiroo International Clinic</h3>
+            <p><strong>Hiroo.</strong> General practice clinic for the expat community. Tel: 03-3473-2057.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📞 MULTILINGUAL HOSPITAL FINDER</span>
+        <h2>Himawari</h2>
+        <p>The Tokyo Metropolitan Government runs <strong>Himawari</strong>, a free service that helps you find a doctor who speaks your language and is open right now.</p>
+        <ul class="after-list">
+          <li><strong>Phone:</strong> 03-5285-8181 (English, Chinese, Korean, Thai, Spanish — hours vary by language)</li>
+          <li><strong>Website:</strong> himawari.metro.tokyo.lg.jp — searchable in multiple languages</li>
+        </ul>
+      </div>
+
+      <div class="alert-box">
+        <h2>💊 Bring with you</h2>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>Passport (always required)</li>
+          <li>Cash or credit card (¥50,000+ recommended)</li>
+          <li>Travel insurance details and policy number</li>
+          <li>List of your current medications (with generic names if possible)</li>
+          <li>A friend to translate, or Google Translate ready</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: PHARMACIES ==================== -->
+    <section id="screen-pharmacies" class="screen">
+      <div class="article-head article-head--health">
+        <span class="article-head__cat">HEALTH · 06</span>
+        <h1>Pharmacies &amp; drugstores</h1>
+        <p>Japan separates two things: <strong>drugstores</strong> (ドラッグストア · <span class="romaji">doraggu sutoa</span>) sell over-the-counter medicine, cosmetics, snacks. <strong>Pharmacies</strong> (薬局 · <span class="romaji">yakkyoku</span>) inside or near hospitals fill prescriptions.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🏪 BIG DRUGSTORE CHAINS</span>
+        <h2>Found everywhere, many open late or 24h</h2>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>Matsumoto Kiyoshi</h3>
+            <p>The yellow-and-blue giant. Most stations have one. Some 24h locations in Shibuya, Shinjuku, Roppongi.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Welcia</h3>
+            <p>Many 24h branches. Look for the red sign.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Tomod's</h3>
+            <p>Central Tokyo, English signage in tourist areas.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Sundrug</h3>
+            <p>Big chain, often cheaper. Less centrally located.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">💊 COMMON OVER-THE-COUNTER NAMES</span>
+        <h2>What to ask for</h2>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>Pain / fever</h3>
+            <p><strong>Acetaminophen (paracetamol):</strong> Tylenol, Bufferin Lunaii<br><strong>Ibuprofen:</strong> Eve, Loxonin S</p>
+          </div>
+          <div class="loc-card">
+            <h3>Cold / flu</h3>
+            <p><strong>Pabron Gold, Lulu, Benza Block.</strong> Combination cold meds, very common.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Stomach</h3>
+            <p><strong>Seirogan</strong> (diarrhea, dark pills)<br><strong>Gaster 10</strong> (acid reflux, heartburn)</p>
+          </div>
+          <div class="loc-card">
+            <h3>Allergies</h3>
+            <p><strong>Allegra FX, Claritin EX, Zyrtec.</strong> Same active ingredients as abroad.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🗣️ PHRASES TO SHOW THE PHARMACIST</span>
+        <h2>How to ask for what you need</h2>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Do you have medicine for…?</p>
+          <p class="mini-phrase__jp">…の薬はありますか？</p>
+          <p class="mini-phrase__romaji">…no kusuri wa arimasu ka?</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I have a headache.</p>
+          <p class="mini-phrase__jp">頭が痛いです。</p>
+          <p class="mini-phrase__romaji">Atama ga itai desu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I have a cold.</p>
+          <p class="mini-phrase__jp">風邪をひきました。</p>
+          <p class="mini-phrase__romaji">Kaze o hikimashita.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I have a fever.</p>
+          <p class="mini-phrase__jp">熱があります。</p>
+          <p class="mini-phrase__romaji">Netsu ga arimasu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">My stomach hurts.</p>
+          <p class="mini-phrase__jp">お腹が痛いです。</p>
+          <p class="mini-phrase__romaji">Onaka ga itai desu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I have diarrhea.</p>
+          <p class="mini-phrase__jp">下痢をしています。</p>
+          <p class="mini-phrase__romaji">Geri o shite imasu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I have allergies.</p>
+          <p class="mini-phrase__jp">アレルギーがあります。</p>
+          <p class="mini-phrase__romaji">Arerugī ga arimasu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Painkiller, please.</p>
+          <p class="mini-phrase__jp">痛み止めをください。</p>
+          <p class="mini-phrase__romaji">Itamidome o kudasai.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Do I need a prescription?</p>
+          <p class="mini-phrase__jp">処方箋が必要ですか？</p>
+          <p class="mini-phrase__romaji">Shohōsen ga hitsuyō desu ka?</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">How do I take this?</p>
+          <p class="mini-phrase__jp">この薬はどう飲みますか？</p>
+          <p class="mini-phrase__romaji">Kono kusuri wa dō nomimasu ka?</p>
+        </div>
+      </div>
+
+      <div class="protocol protocol--warning">
+        <span class="protocol__tag protocol__tag--warn">⛔ ILLEGAL TO BRING INTO JAPAN</span>
+        <h2>Check before you fly</h2>
+        <p class="protocol__lead">Several common Western medications are <strong>illegal in Japan</strong> and have caused tourists to be detained at the airport. Among them:</p>
+        <ul class="myth-list">
+          <li><strong>Pseudoephedrine</strong> (in Sudafed, many cold meds) — banned</li>
+          <li><strong>Codeine</strong>-containing painkillers — strict limits</li>
+          <li><strong>Adderall</strong> and several ADHD medications — banned</li>
+          <li><strong>Some asthma inhalers</strong> — require declaration</li>
+          <li><strong>Cannabis-related products</strong> including CBD oil from many countries — restricted</li>
+        </ul>
+        <p style="margin-bottom:0;color:var(--ink-soft)">If you take prescription medication, look up "Yakkan Shoumei" (import certificate) before traveling. The Ministry of Health website has a guide in English.</p>
+      </div>
+    </section>
+    <section id="screen-crime" class="screen">
+      <div class="section-intro section-intro--crime">
+        <span class="section-intro__tag">CRIME &amp; LOST</span>
+        <h1>If something gets stolen or lost.</h1>
+        <p>Japan is one of the safest countries in the world. But things still happen — pickpockets in nightlife districts, lost wallets, missing passports. Here's what to do.</p>
+      </div>
+
+      <ul class="sub-grid">
+        <li><button class="sub-tile sub-tile--crime" data-nav="screen-call-110">
+          <span class="sub-tile__emoji">📞</span>
+          <span class="sub-tile__num">01 · Call 110</span>
+          <span class="sub-tile__title">Police — what to say</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--crime" data-nav="screen-koban">
+          <span class="sub-tile__emoji">👮</span>
+          <span class="sub-tile__num">02 · Koban</span>
+          <span class="sub-tile__title">Neighborhood police boxes</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--crime" data-nav="screen-lost-passport">
+          <span class="sub-tile__emoji">📕</span>
+          <span class="sub-tile__num">03 · Lost passport</span>
+          <span class="sub-tile__title">Step-by-step recovery</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--crime" data-nav="screen-embassies">
+          <span class="sub-tile__emoji">🏛️</span>
+          <span class="sub-tile__num">04 · Embassies</span>
+          <span class="sub-tile__title">Contacts in Tokyo</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--crime" data-nav="screen-lost-found">
+          <span class="sub-tile__emoji">🔎</span>
+          <span class="sub-tile__num">05 · Lost &amp; Found</span>
+          <span class="sub-tile__title">Where to claim items</span>
+        </button></li>
+        <li><button class="sub-tile sub-tile--crime" data-nav="screen-scams">
+          <span class="sub-tile__emoji">⚠️</span>
+          <span class="sub-tile__num">06 · Scams</span>
+          <span class="sub-tile__title">Bars, taxis, fake monks</span>
+        </button></li>
+      </ul>
+    </section>
+
+    <!-- ==================== SCREEN: CALL 110 ==================== -->
+    <section id="screen-call-110" class="screen">
+      <div class="article-head article-head--crime">
+        <span class="article-head__cat">CRIME · 01</span>
+        <h1>How to call 110</h1>
+        <p>Dial <strong>110</strong> for the police. Free from any phone. The operator will likely speak only Japanese — if a local is nearby, ask them to call for you. Otherwise, use simple English.</p>
+      </div>
+
+      <ol class="dialog">
+        <li class="dialog__turn dialog__turn--them">
+          <span class="dialog__who">110 operator</span>
+          <p>"Hello, this is 110."<br><span class="dialog__jp">はい、110番です。</span><br><span class="romaji">Hai, hyaku-tō-ban desu.</span></p>
+        </li>
+        <li class="dialog__turn dialog__turn--you">
+          <span class="dialog__who">You</span>
+          <p>Say "English please."<br><span class="dialog__jp">英語お願いします。</span><br><span class="romaji">Eigo onegaishimasu.</span><br>They will transfer you or use a translation line.</p>
+        </li>
+        <li class="dialog__turn dialog__turn--them">
+          <span class="dialog__who">Operator</span>
+          <p>Will ask: what happened, where you are, who you are.</p>
+        </li>
+        <li class="dialog__turn dialog__turn--you">
+          <span class="dialog__who">You</span>
+          <p>Use short sentences. "I was robbed." "Someone is attacking me." "My passport was stolen." Give the address or describe a nearby landmark (convenience store, station name).</p>
+        </li>
+      </ol>
+
+      <div class="alert-box">
+        <h2>📞 Direct English helpline</h2>
+        <p>For non-urgent police matters (lost wallet, theft report after the fact), Tokyo has an English helpline:</p>
+        <p style="margin:0;font-size:1.2em;font-weight:700"><a href="tel:0335010110" style="color:var(--color-crime)">03-3501-0110</a></p>
+        <p style="margin-top:0.5em;margin-bottom:0">Open 8:30 – 17:15 daily. For real emergencies always use 110.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🗣️ EMERGENCY PHRASES TO USE OR SHOW</span>
+        <h2>What to say or display on screen</h2>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Please call the police.</p>
+          <p class="mini-phrase__jp">警察を呼んでください。</p>
+          <p class="mini-phrase__romaji">Keisatsu o yonde kudasai.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Help me!</p>
+          <p class="mini-phrase__jp">助けてください！</p>
+          <p class="mini-phrase__romaji">Tasukete kudasai!</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I was robbed.</p>
+          <p class="mini-phrase__jp">強盗にあいました。</p>
+          <p class="mini-phrase__romaji">Gōtō ni aimashita.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Someone is attacking me.</p>
+          <p class="mini-phrase__jp">誰かに襲われています。</p>
+          <p class="mini-phrase__romaji">Dareka ni osowarete imasu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">My wallet was stolen.</p>
+          <p class="mini-phrase__jp">財布を盗まれました。</p>
+          <p class="mini-phrase__romaji">Saifu o nusumaremashita.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">My passport was stolen.</p>
+          <p class="mini-phrase__jp">パスポートを盗まれました。</p>
+          <p class="mini-phrase__romaji">Pasupōto o nusumaremashita.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">I am being followed.</p>
+          <p class="mini-phrase__jp">誰かにつけられています。</p>
+          <p class="mini-phrase__romaji">Dareka ni tsukerarete imasu.</p>
+        </div>
+        <div class="mini-phrase">
+          <p class="mini-phrase__en">Where is the police box (koban)?</p>
+          <p class="mini-phrase__jp">交番はどこですか？</p>
+          <p class="mini-phrase__romaji">Kōban wa doko desu ka?</p>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">📝 INFO TO HAVE READY</span>
+        <ul class="after-list">
+          <li>Your name and passport number</li>
+          <li>Your current address or hotel</li>
+          <li>What happened and when</li>
+          <li>Description of any suspect (clothing, direction they went)</li>
+          <li>Description of stolen items, with serial numbers if possible</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: KOBAN ==================== -->
+    <section id="screen-koban" class="screen">
+      <div class="article-head article-head--crime">
+        <span class="article-head__cat">CRIME · 02</span>
+        <h1>Koban (交番 · <span class="romaji">kōban</span>)</h1>
+        <p>Almost every neighborhood in Japan has a <strong>koban</strong> — a small police box, usually on a corner near a station, staffed by 1–3 officers. Think of it as a friendly community police outpost, not an intimidating station.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">👮 WHEN TO USE A KOBAN</span>
+        <h2>Much more than crime</h2>
+        <ul class="after-list">
+          <li><strong>Lost or found items</strong> — koban officers handle this directly</li>
+          <li><strong>Asking directions</strong> — yes, locals do this. Officers carry detailed maps.</li>
+          <li><strong>Reporting minor theft</strong> (pickpocket, lost wallet)</li>
+          <li><strong>Getting a "police report" (届出 / tōkedasho)</strong> — required by your travel insurance for any claim</li>
+          <li><strong>Needing help with anything</strong> — they're trained to help confused foreigners</li>
+        </ul>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🗺️ HOW TO FIND ONE</span>
+        <ul class="after-list">
+          <li>Look near any train station exit — there's almost always one within 200m</li>
+          <li>Google Maps: search "koban" or "police box"</li>
+          <li>Identifiable by a red light or red sign outside, and a small building (often a single room)</li>
+          <li>Officers wear blue uniforms with a white hat</li>
+        </ul>
+      </div>
+
+      <div class="alert-box">
+        <h2>💡 What to expect</h2>
+        <p>Don't expect fluent English — koban officers usually have very basic English. They'll use translation apps, gestures, and patience. Bring your passport, smile, speak slowly. They are some of the most helpful public servants in the world.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: LOST PASSPORT ==================== -->
+    <section id="screen-lost-passport" class="screen">
+      <div class="article-head article-head--crime">
+        <span class="article-head__cat">CRIME · 03</span>
+        <h1>Lost passport</h1>
+        <p>Bad, but recoverable. Follow these steps in order — your embassy will want proof you reported it to Japanese police before issuing an emergency travel document.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="steps__item">
+          <span class="steps__n">1</span>
+          <div>
+            <h3>Go to the nearest koban</h3>
+            <p>File a loss/theft report. They will issue a <strong>"tōnan shōmei"</strong> (盗難証明 — theft certificate) or "ishitsu todoke" (遺失届 — lost item declaration). This paper is essential. <strong>Keep multiple copies.</strong></p>
+          </div>
+        </li>
+        <li class="steps__item">
+          <span class="steps__n">2</span>
+          <div>
+            <h3>Contact your embassy</h3>
+            <p>Call them as soon as you have the police paper. They will book you an appointment for an <strong>emergency travel document</strong> (one-way travel back home) or a replacement passport (longer).</p>
+          </div>
+        </li>
+        <li class="steps__item">
+          <span class="steps__n">3</span>
+          <div>
+            <h3>Gather what you need</h3>
+            <p>For the embassy: police report, a passport photo (photo booths in stations cost ¥800), proof of identity (driver's license, copies, photos of your passport — kept anywhere on cloud or email), proof of travel (return ticket).</p>
+          </div>
+        </li>
+        <li class="steps__item">
+          <span class="steps__n">4</span>
+          <div>
+            <h3>Report to Japanese immigration</h3>
+            <p>If you have time before leaving, the embassy may direct you to <strong>Tokyo Regional Immigration Bureau</strong> in Shinagawa to report the loss and get a re-entry/departure clearance.</p>
+          </div>
+        </li>
+        <li class="steps__item">
+          <span class="steps__n">5</span>
+          <div>
+            <h3>Inform your airline</h3>
+            <p>Your name on the emergency travel document must match your original ticket. Most airlines accept emergency travel docs but may require notification in advance.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="alert-box">
+        <h2>📱 Prevention — do this now</h2>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>Take a photo of your passport's photo page. Email it to yourself.</li>
+          <li>Save your embassy's phone number in your phone contacts.</li>
+          <li>Keep a paper copy in your luggage, separate from the original.</li>
+          <li>Register with your country's traveler program (most embassies have one) before your trip.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: EMBASSIES ==================== -->
+    <section id="screen-embassies" class="screen">
+      <div class="article-head article-head--crime">
+        <span class="article-head__cat">CRIME · 04</span>
+        <h1>Embassies in Tokyo</h1>
+        <p>Contact information for the most common embassies serving English-speaking and Spanish-speaking travelers. All located in Tokyo. Call before going — most require appointments for non-urgent services.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🇪🇺 EUROPE</span>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>🇬🇧 United Kingdom</h3>
+            <p>Ichibancho 1, Chiyoda<br><strong>+81 3 5211 1100</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇪🇸 Spain</h3>
+            <p>Roppongi 1-3-29, Minato<br><strong>+81 3 3583 8531</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇫🇷 France</h3>
+            <p>Minamiazabu 4-11-44, Minato<br><strong>+81 3 5798 6000</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇩🇪 Germany</h3>
+            <p>Minamiazabu 4-5-10, Minato<br><strong>+81 3 5791 7700</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇮🇹 Italy</h3>
+            <p>Mita 2-5-4, Minato<br><strong>+81 3 3453 5291</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇳🇱 Netherlands</h3>
+            <p>Shibakoen 3-6-3, Minato<br><strong>+81 3 5776 5400</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🌎 AMERICAS</span>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>🇺🇸 United States</h3>
+            <p>Akasaka 1-10-5, Minato<br><strong>+81 3 3224 5000</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇨🇦 Canada</h3>
+            <p>Akasaka 7-3-38, Minato<br><strong>+81 3 5412 6200</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇲🇽 Mexico</h3>
+            <p>Nagatacho 2-15-1, Chiyoda<br><strong>+81 3 3581 1131</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇦🇷 Argentina</h3>
+            <p>Moto-Azabu 2-14-14, Minato<br><strong>+81 3 5420 7101</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇨🇱 Chile</h3>
+            <p>Nihonbashi 3-1-15, Chuo<br><strong>+81 3 3452 7561</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇧🇷 Brazil</h3>
+            <p>Kita-Aoyama 2-11-12, Minato<br><strong>+81 3 3404 5211</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🌏 OCEANIA / ASIA</span>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>🇦🇺 Australia</h3>
+            <p>Mita 2-1-14, Minato<br><strong>+81 3 5232 4111</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇳🇿 New Zealand</h3>
+            <p>Kamiyama 20-40, Shibuya<br><strong>+81 3 3467 2271</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇰🇷 South Korea</h3>
+            <p>Minami-Azabu 1-2-5, Minato<br><strong>+81 3 3452 7611</strong></p>
+          </div>
+          <div class="loc-card">
+            <h3>🇨🇳 China</h3>
+            <p>Moto-Azabu 3-4-33, Minato<br><strong>+81 3 3403 3380</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <h2>⚠ Verify before traveling</h2>
+        <p>Phone numbers and addresses change. <strong>Always verify on your embassy's official website</strong> before your trip, and save the number in your phone. The Japan Ministry of Foreign Affairs publishes the official list at mofa.go.jp.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: LOST & FOUND ==================== -->
+    <section id="screen-lost-found" class="screen">
+      <div class="article-head article-head--crime">
+        <span class="article-head__cat">CRIME · 05</span>
+        <h1>Lost &amp; Found</h1>
+        <p>Japan returns lost items at a rate that astonishes the rest of the world. Wallets full of cash, phones, laptops — they routinely come back. If you've lost something here, you have a real chance of getting it back.</p>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🔎 WHERE TO LOOK FIRST</span>
+        <ol class="steps">
+          <li class="steps__item">
+            <span class="steps__n">1</span>
+            <div>
+              <h3>Go back to where you were</h3>
+              <p>If you lost it at a café, restaurant, shop — go back. It's likely still there, often handed to the staff and waiting for you behind the counter.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">2</span>
+            <div>
+              <h3>The nearest koban</h3>
+              <p>Lost items on the street usually end up at the local koban within hours. Bring your passport. Describe the item in detail. The officer will check their log and the central database.</p>
+            </div>
+          </li>
+          <li class="steps__item">
+            <span class="steps__n">3</span>
+            <div>
+              <h3>Train station Lost &amp; Found</h3>
+              <p>For items left on trains: each railway company has its own lost &amp; found center. Items move centrally after 24h.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="protocol">
+        <span class="protocol__tag">🚆 MAJOR LOST &amp; FOUND CENTERS</span>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <h3>JR East</h3>
+            <p>Lost items found on JR trains. <strong>050-2016-1601</strong> (English option available).</p>
+          </div>
+          <div class="loc-card">
+            <h3>Tokyo Metro</h3>
+            <p>For Marunouchi, Hibiya, Ginza, etc. lines. <strong>03-3834-5577</strong>.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Toei Subway</h3>
+            <p>For Toei lines (Asakusa, Mita, Shinjuku, Oedo). <strong>03-3812-2011</strong>.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Tokyo Metropolitan Police</h3>
+            <p>Central Lost &amp; Found Center, Iidabashi.<br><strong>03-3814-4151</strong>. Items not claimed at koban after a few days come here.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Taxi</h3>
+            <p>Note the taxi company name from the receipt or door. Call their lost-and-found directly.</p>
+          </div>
+          <div class="loc-card">
+            <h3>Narita / Haneda Airport</h3>
+            <p>Each terminal has its own lost &amp; found counter. Check before leaving the airport.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box">
+        <h2>💡 Tips</h2>
+        <ul style="margin:0;padding-left:1.2em">
+          <li>Act fast — even Japan can't return things if you wait weeks.</li>
+          <li>Bring your passport when claiming items.</li>
+          <li>For valuable items, leave your hotel address and phone — officers may call you when it arrives.</li>
+          <li>If you find someone else's lost item, bring it to a koban. Don't try to find them yourself.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: SCAMS ==================== -->
+    <section id="screen-scams" class="screen">
+      <div class="article-head article-head--crime">
+        <span class="article-head__cat">CRIME · 06</span>
+        <h1>Common tourist scams</h1>
+        <p>Japan is one of the safest countries to travel in, but a few specific scams target tourists in nightlife districts and tourist spots. Knowing them is enough to avoid them.</p>
+      </div>
+
+      <div class="protocol protocol--warning">
+        <span class="protocol__tag protocol__tag--warn">🍺 BAR SCAM — ROPPONGI &amp; KABUKICHO</span>
+        <h2>The "let me show you a great bar" trick</h2>
+        <p class="protocol__lead">A friendly English-speaking man (often Nigerian or African) approaches you on the street in Roppongi or Kabukicho. He invites you to "the best bar in Tokyo," sometimes offering a discount voucher.</p>
+        <p>Inside, drinks cost ¥30,000 each, hostesses appear, and when you try to leave you face a bill of ¥100,000+. Refusing leads to intimidation. Many have been forced to use ATMs.</p>
+        <p style="margin-bottom:0"><strong>Rule:</strong> never follow a stranger into a bar. Choose bars yourself, from Google Maps or your hotel's recommendations. If you've been caught, leave a tiny tip and walk out fast — they rarely call police.</p>
+      </div>
+
+      <div class="protocol protocol--warning">
+        <span class="protocol__tag protocol__tag--warn">🚖 UNOFFICIAL TAXI</span>
+        <h2>"Taxi?" outside the airport / station</h2>
+        <p>Unofficial drivers approach tourists at Narita, Haneda, or major stations offering rides. Fares are 3–5× normal. They don't use meters.</p>
+        <p style="margin-bottom:0"><strong>Rule:</strong> only use taxis from official taxi stands. Real taxis have a meter, a company logo, and white-gloved drivers. Or use <strong>Uber, GO, or DiDi</strong> apps.</p>
+      </div>
+
+      <div class="protocol protocol--warning">
+        <span class="protocol__tag protocol__tag--warn">👘 FAKE "MONK" DONATIONS</span>
+        <h2>The bracelet scam in Asakusa</h2>
+        <p>A person dressed as a monk approaches in Asakusa or near Senso-ji, gives you a small bracelet or card, then aggressively asks for a "donation" (¥1,000–5,000).</p>
+        <p style="margin-bottom:0"><strong>Rule:</strong> real Buddhist monks don't beg in busy tourist areas. Walk away. Return the bracelet if needed.</p>
+      </div>
+
+      <div class="protocol protocol--warning">
+        <span class="protocol__tag protocol__tag--warn">💳 ATM SKIMMING</span>
+        <h2>Rare but happens</h2>
+        <p>Use ATMs inside 7-Eleven, Lawson, Family Mart, or banks. <strong>Avoid standalone ATMs in dark areas or sketchy bar districts.</strong></p>
+      </div>
+
+      <div class="alert-box">
+        <h2>✅ The good news</h2>
+        <p>Pickpocketing is rare. Violent crime against tourists is extremely rare. Walking alone at night in Tokyo is one of the safest experiences on Earth — even at 3 AM in residential areas. Stay aware in nightlife zones, ignore strangers who approach you with deals, and you'll be fine.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: MAP ==================== -->
+    <section id="screen-map" class="screen">
+      <div class="article-head">
+        <span class="article-head__cat">NEARBY HELP</span>
+        <h1>Find shelters &amp; hospitals near you</h1>
+        <p>Live map of evacuation shelters, hospitals, police boxes (koban) and pharmacies within ~3 km of your current location. Data from OpenStreetMap. <strong>Requires internet</strong> — won't work if networks are down.</p>
+      </div>
+
+      <div class="map-filters">
+        <button class="map-filter map-filter--active" data-map-cat="shelter">
+          <span class="map-filter__dot" style="background:#00D68F"></span>Shelters
+        </button>
+        <button class="map-filter" data-map-cat="hospital">
+          <span class="map-filter__dot" style="background:#FF1744"></span>Hospitals
+        </button>
+        <button class="map-filter" data-map-cat="police">
+          <span class="map-filter__dot" style="background:#3D8BFF"></span>Koban
+        </button>
+        <button class="map-filter" data-map-cat="pharmacy">
+          <span class="map-filter__dot" style="background:#FF8A3D"></span>Pharmacy
+        </button>
+      </div>
+
+      <div id="map-container" class="map-container">
+        <div id="map" class="map"></div>
+        <div id="map-status" class="map-status">
+          <p>📍 Tap the button below to find places near you.</p>
+        </div>
+      </div>
+
+      <button id="map-locate" class="map-locate-btn">
+        <span>📍</span> Find places near me
+      </button>
+
+      <div id="map-results" class="map-results" hidden>
+        <h3 class="map-results__title" id="map-results-title">Nearest places</h3>
+        <ul id="map-results-list" class="map-results__list"></ul>
+      </div>
+
+      <div class="alert-box" style="margin-top:1.5rem">
+        <h2>⚠ Important</h2>
+        <p style="margin:0">In a real emergency where networks fail, this map won't load. Use the guide sections (Earthquakes, Tsunamis…) which work fully offline. When in doubt, follow green-and-white evacuation signs on the street — Japan has them everywhere.</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN: MY EMERGENCY CARD ==================== -->
+    <section id="screen-card" class="screen">
+      <div class="article-head">
+        <span class="article-head__cat">PERSONAL</span>
+        <h1>My Emergency Card</h1>
+        <p>Fill this once. If you're injured or unconscious, paramedics and police can read your details from your phone. Everything is saved on your device only — nothing is sent anywhere.</p>
+      </div>
+
+      <form id="card-form" class="card-form">
+        <div class="card-form__row">
+          <label>Full name</label>
+          <input type="text" name="name" autocomplete="name">
+        </div>
+        <div class="card-form__row card-form__row--split">
+          <div>
+            <label>Country</label>
+            <input type="text" name="country" autocomplete="country-name">
+          </div>
+          <div>
+            <label>Blood type</label>
+            <select name="blood">
+              <option value="">—</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+              <option>Unknown</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-form__row card-form__row--split">
+          <div>
+            <label>Date of birth</label>
+            <div class="dob-row">
+              <select name="dob_year" id="dob-year"><option value="">Year</option></select>
+              <select name="dob_month" id="dob-month">
+                <option value="">Month</option>
+                <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+                <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+                <option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+                <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+              </select>
+              <select name="dob_day" id="dob-day"><option value="">Day</option></select>
+            </div>
+          </div>
+          <div>
+            <label>Passport #</label>
+            <input type="text" name="passport">
+          </div>
+        </div>
+        <div class="card-form__row">
+          <label>Allergies (food, drugs, etc.)</label>
+          <textarea name="allergies" rows="2" placeholder="e.g. Penicillin, peanuts"></textarea>
+        </div>
+        <div class="card-form__row">
+          <label>Current medication</label>
+          <textarea name="medication" rows="2" placeholder="e.g. Atorvastatin 20mg daily"></textarea>
+        </div>
+        <div class="card-form__row">
+          <label>Medical conditions</label>
+          <textarea name="conditions" rows="2" placeholder="e.g. Diabetes type 2, pregnant"></textarea>
+        </div>
+        <div class="card-form__row card-form__row--split">
+          <div>
+            <label>Emergency contact</label>
+            <input type="text" name="contact_name" placeholder="Name">
+          </div>
+          <div>
+            <label>Phone</label>
+            <input type="tel" name="contact_phone" placeholder="+...">
+          </div>
+        </div>
+        <div class="card-form__row">
+          <label>Hotel / accommodation in Japan</label>
+          <input type="text" name="hotel">
+        </div>
+        <div class="card-form__row">
+          <label>Travel insurance (company + policy #)</label>
+          <input type="text" name="insurance">
+        </div>
+
+        <div class="card-form__actions">
+          <button type="submit" class="btn btn--primary">Save card</button>
+          <button type="button" id="card-clear" class="btn btn--ghost">Clear</button>
+        </div>
+        <p id="card-saved" class="card-form__saved" hidden>✓ Saved on this device</p>
+      </form>
+    </section>
+
+    <!-- ==================== SCREEN: PHRASES ==================== -->
+    <section id="screen-phrases" class="screen">
+      <div class="article-head">
+        <span class="article-head__cat">PHRASES</span>
+        <h1>Japanese phrases for emergencies</h1>
+        <p>Show your phone to a local. The Japanese text is large enough for them to read instantly. Romaji (Latin spelling) is included so you can attempt to say it.</p>
+      </div>
+
+      <div class="phrase-intro">
+        <h2>🆘 How to use this page</h2>
+        <p>Pick a category from the tabs below. In an emergency, hand your phone to a Japanese person and point to the relevant card — don't try to pronounce, let them read.</p>
+      </div>
+
+      <div class="phrase-tabs" id="phrase-tabs">
+        <button class="phrase-tab phrase-tab--active" data-phrase-group="basics">🚨 Basics</button>
+        <button class="phrase-tab" data-phrase-group="medical">🏥 Medical</button>
+        <button class="phrase-tab" data-phrase-group="disasters">🌪️ Disasters</button>
+        <button class="phrase-tab" data-phrase-group="crime">🚓 Crime</button>
+        <button class="phrase-tab" data-phrase-group="location">📍 Location</button>
+      </div>
+
+      <div class="phrase-group" data-phrase-group="basics">
+        <div class="phrase-group__title">🚨 Emergency basics</div>
+
+        <div class="phrase-card">
+          <p class="phrase-card__en">Help! It's an emergency.</p>
+          <p class="phrase-card__jp">助けてください！緊急です。</p>
+          <p class="phrase-card__romaji">Tasukete kudasai! Kinkyū desu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Please call an ambulance.</p>
+          <p class="phrase-card__jp">救急車を呼んでください。</p>
+          <p class="phrase-card__romaji">Kyūkyūsha o yonde kudasai.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Please call the police.</p>
+          <p class="phrase-card__jp">警察を呼んでください。</p>
+          <p class="phrase-card__romaji">Keisatsu o yonde kudasai.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I am a foreign tourist.</p>
+          <p class="phrase-card__jp">外国人観光客です。</p>
+          <p class="phrase-card__romaji">Gaikokujin kankōkyaku desu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I don't speak Japanese.</p>
+          <p class="phrase-card__jp">日本語が話せません。</p>
+          <p class="phrase-card__romaji">Nihongo ga hanasemasen.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Do you speak English?</p>
+          <p class="phrase-card__jp">英語が話せますか？</p>
+          <p class="phrase-card__romaji">Eigo ga hanasemasu ka?</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Please speak slowly.</p>
+          <p class="phrase-card__jp">ゆっくり話してください。</p>
+          <p class="phrase-card__romaji">Yukkuri hanashite kudasai.</p>
+        </div>
+      </div>
+
+      <div class="phrase-group" data-phrase-group="medical">
+        <div class="phrase-group__title">🏥 Medical</div>
+
+        <div class="phrase-card">
+          <p class="phrase-card__en">I need a doctor.</p>
+          <p class="phrase-card__jp">医者が必要です。</p>
+          <p class="phrase-card__romaji">Isha ga hitsuyō desu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">It hurts here.</p>
+          <p class="phrase-card__jp">ここが痛いです。</p>
+          <p class="phrase-card__romaji">Koko ga itai desu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I'm allergic to…</p>
+          <p class="phrase-card__jp">…にアレルギーがあります。</p>
+          <p class="phrase-card__romaji">…ni arerugī ga arimasu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I'm pregnant.</p>
+          <p class="phrase-card__jp">妊娠しています。</p>
+          <p class="phrase-card__romaji">Ninshin shite imasu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I take this medicine.</p>
+          <p class="phrase-card__jp">この薬を飲んでいます。</p>
+          <p class="phrase-card__romaji">Kono kusuri o nonde imasu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I have travel insurance.</p>
+          <p class="phrase-card__jp">旅行保険があります。</p>
+          <p class="phrase-card__romaji">Ryokō hoken ga arimasu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Where is the hospital?</p>
+          <p class="phrase-card__jp">病院はどこですか？</p>
+          <p class="phrase-card__romaji">Byōin wa doko desu ka?</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">My chest hurts.</p>
+          <p class="phrase-card__jp">胸が痛いです。</p>
+          <p class="phrase-card__romaji">Mune ga itai desu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I can't breathe well.</p>
+          <p class="phrase-card__jp">息ができません。</p>
+          <p class="phrase-card__romaji">Iki ga dekimasen.</p>
+        </div>
+      </div>
+
+      <div class="phrase-group" data-phrase-group="disasters">
+        <div class="phrase-group__title">🌪️ Disasters</div>
+
+        <div class="phrase-card">
+          <p class="phrase-card__en">Where is the evacuation shelter?</p>
+          <p class="phrase-card__jp">避難所はどこですか？</p>
+          <p class="phrase-card__romaji">Hinanjo wa doko desu ka?</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Is it safe?</p>
+          <p class="phrase-card__jp">安全ですか？</p>
+          <p class="phrase-card__romaji">Anzen desu ka?</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I'm trapped.</p>
+          <p class="phrase-card__jp">閉じ込められています。</p>
+          <p class="phrase-card__romaji">Tojikomerarete imasu.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Is the train running?</p>
+          <p class="phrase-card__jp">電車は動いていますか？</p>
+          <p class="phrase-card__romaji">Densha wa ugoite imasu ka?</p>
+        </div>
+      </div>
+
+      <div class="phrase-group" data-phrase-group="crime">
+        <div class="phrase-group__title">🚓 Crime / Lost</div>
+
+        <div class="phrase-card">
+          <p class="phrase-card__en">I lost my passport.</p>
+          <p class="phrase-card__jp">パスポートをなくしました。</p>
+          <p class="phrase-card__romaji">Pasupōto o nakushimashita.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I was robbed / I was stolen from.</p>
+          <p class="phrase-card__jp">盗まれました。</p>
+          <p class="phrase-card__romaji">Nusumaremashita.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Where is the police box (koban)?</p>
+          <p class="phrase-card__jp">交番はどこですか？</p>
+          <p class="phrase-card__romaji">Kōban wa doko desu ka?</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">I lost my wallet.</p>
+          <p class="phrase-card__jp">財布をなくしました。</p>
+          <p class="phrase-card__romaji">Saifu o nakushimashita.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Please help me.</p>
+          <p class="phrase-card__jp">助けてください。</p>
+          <p class="phrase-card__romaji">Tasukete kudasai.</p>
+        </div>
+      </div>
+
+      <div class="phrase-group" data-phrase-group="location">
+        <div class="phrase-group__title">📍 Location / Direction</div>
+
+        <div class="phrase-card">
+          <p class="phrase-card__en">Where am I?</p>
+          <p class="phrase-card__jp">ここはどこですか？</p>
+          <p class="phrase-card__romaji">Koko wa doko desu ka?</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Please call this number.</p>
+          <p class="phrase-card__jp">この番号に電話してください。</p>
+          <p class="phrase-card__romaji">Kono bangō ni denwa shite kudasai.</p>
+        </div>
+        <div class="phrase-card">
+          <p class="phrase-card__en">Please write the address.</p>
+          <p class="phrase-card__jp">住所を書いてください。</p>
+          <p class="phrase-card__romaji">Jūsho o kaite kudasai.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANIC MODE OVERLAY ==================== -->
+    <div id="panic-overlay" class="panic-overlay" hidden role="dialog" aria-label="Emergency panic mode">
+      <div class="panic-overlay__inner">
+        <button id="panic-close" class="panic-close" aria-label="Close">✕</button>
+
+        <div class="panic-head">
+          <span class="panic-head__tag">EMERGENCY MODE</span>
+          <h2>What do you need?</h2>
+        </div>
+
+        <div class="panic-card-preview" id="panic-card-preview" hidden>
+          <span class="panic-card-preview__tag">SHOW THIS TO PARAMEDICS</span>
+          <div id="panic-card-preview-body"></div>
+        </div>
+
+        <a href="tel:119" class="panic-action panic-action--medical">
+          <span class="panic-action__num">119</span>
+          <span class="panic-action__lbl">CALL AMBULANCE / FIRE</span>
+        </a>
+
+        <a href="tel:110" class="panic-action panic-action--police">
+          <span class="panic-action__num">110</span>
+          <span class="panic-action__lbl">CALL POLICE</span>
+        </a>
+
+        <button id="panic-location" class="panic-action panic-action--location">
+          <span class="panic-action__num">📍</span>
+          <span class="panic-action__lbl">MY LOCATION (READ TO OPERATOR)</span>
+        </button>
+        <div id="panic-location-result" class="panic-location-result" hidden></div>
+
+        <div class="panic-secondary">
+          <button class="panic-secondary__btn" data-nav-and-close="screen-map">📍 Map</button>
+          <button class="panic-secondary__btn" data-nav-and-close="screen-phrases">🗣️ Phrases</button>
+          <button class="panic-secondary__btn" data-nav-and-close="screen-card">⊟ My card</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+/* ====================================================================
+   TOKYO SURVIVAL — App logic
+   ==================================================================== */
+
+(() => {
+  'use strict';
+
+  // ---------- State ----------
+  const HOME = 'screen-home';
+  const HISTORY_KEY = 'tsg.history';
+  const CARD_KEY = 'tsg.card';
+  const PARENT_APP_URL = 'https://seldonmev985-cpu.github.io/tokyopulse3/';
+  const PARENT_APP_NAME = 'Tokyo Pulse';
+
+  // In-memory navigation stack (no localStorage for this)
+  const navStack = [HOME];
+
+  // ---------- Elements ----------
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  const backBtn   = $('#back-btn');
+  const headerTitle = $('#header-title');
+  const panicBtn  = $('#panic-btn');
+  const panicOverlay = $('#panic-overlay');
+  const panicClose = $('#panic-close');
+  const panicLocationBtn = $('#panic-location');
+  const panicLocationResult = $('#panic-location-result');
+  const panicCardPreview = $('#panic-card-preview');
+  const panicCardPreviewBody = $('#panic-card-preview-body');
+
+  // ---------- Navigation ----------
+  const titles = {
+    'screen-home': 'Tokyo Survival',
+    'screen-disasters': 'Disasters',
+    'screen-earthquake': 'Earthquakes',
+    'screen-tsunami': 'Tsunamis',
+    'screen-typhoon': 'Typhoons & floods',
+    'screen-shelters': 'Shelters & signs',
+    'screen-alerts': 'Alerts & warnings',
+    'screen-after': 'After a disaster',
+    'screen-health': 'Health',
+    'screen-call-119': 'How to call 119',
+    'screen-symptoms-adult': 'When to call (adults)',
+    'screen-symptoms-child': 'When to call (children)',
+    'screen-heat': 'Heat illness',
+    'screen-hospitals': 'English hospitals',
+    'screen-pharmacies': 'Pharmacies',
+    'screen-crime': 'Crime & Lost',
+    'screen-call-110': 'How to call 110',
+    'screen-koban': 'Koban (police box)',
+    'screen-lost-passport': 'Lost passport',
+    'screen-embassies': 'Embassies',
+    'screen-lost-found': 'Lost & Found',
+    'screen-scams': 'Tourist scams',
+    'screen-card': 'My Emergency Card',
+    'screen-phrases': 'Japanese Phrases',
+    'screen-map': 'Nearby Help'
+  };
+
+  function showScreen(id, push = true) {
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    $$('.screen').forEach(s => s.classList.remove('screen--active'));
+    target.classList.add('screen--active');
+
+    headerTitle.textContent = titles[id] || 'Tokyo Survival';
+
+    if (push && navStack[navStack.length - 1] !== id) {
+      navStack.push(id);
+    }
+    updateBackButton();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function goBack() {
+    if (navStack.length <= 1) {
+      // We're at home — go back to the parent app
+      window.location.href = PARENT_APP_URL;
+      return;
+    }
+    navStack.pop();
+    const prev = navStack[navStack.length - 1];
+    showScreen(prev, false);
+  }
+
+  function updateBackButton() {
+    const backLabel = $('#back-btn-label');
+    if (navStack.length > 1) {
+      // Inside the app: icon-only back to previous screen
+      backBtn.classList.add('back-btn--icon-only');
+      backBtn.setAttribute('aria-label', 'Back');
+    } else {
+      // On home: show "Tokyo Pulse" label, goes to parent app
+      backBtn.classList.remove('back-btn--icon-only');
+      backBtn.setAttribute('aria-label', 'Back to ' + PARENT_APP_NAME);
+      if (backLabel) backLabel.textContent = PARENT_APP_NAME;
+    }
+  }
+
+  // Bind back button
+  backBtn.addEventListener('click', goBack);
+
+  // Bind every [data-nav] element
+  document.addEventListener('click', (e) => {
+    const navEl = e.target.closest('[data-nav]');
+    if (navEl) {
+      e.preventDefault();
+      showScreen(navEl.dataset.nav);
+      return;
+    }
+    const navCloseEl = e.target.closest('[data-nav-and-close]');
+    if (navCloseEl) {
+      e.preventDefault();
+      closePanic();
+      showScreen(navCloseEl.dataset.navAndClose);
+    }
+  });
+
+  // ---------- Panic mode ----------
+  function openPanic() {
+    refreshPanicCardPreview();
+    panicOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closePanic() {
+    panicOverlay.hidden = true;
+    document.body.style.overflow = '';
+    panicLocationResult.hidden = true;
+    panicLocationResult.innerHTML = '';
+  }
+
+  panicBtn.addEventListener('click', openPanic);
+  panicClose.addEventListener('click', closePanic);
+
+  // ---------- Geolocation ----------
+  panicLocationBtn.addEventListener('click', async () => {
+    if (!navigator.geolocation) {
+      panicLocationResult.hidden = false;
+      panicLocationResult.innerHTML = '<strong>Location unavailable</strong>This device does not support geolocation.';
+      return;
+    }
+
+    panicLocationResult.hidden = false;
+    panicLocationResult.innerHTML = '<strong>Locating…</strong>Please allow location access.';
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        const lat = latitude.toFixed(6);
+        const lng = longitude.toFixed(6);
+
+        // Try reverse-geocoding (OpenStreetMap Nominatim) — free, no key
+        let address = '';
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&accept-language=en`,
+            { headers: { 'Accept': 'application/json' } }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            address = data.display_name || '';
+          }
+        } catch (e) { /* offline is fine, we still have coords */ }
+
+        let html = '<strong>Your location — read to the operator</strong>';
+        if (address) {
+          html += `<div style="margin-bottom:0.5em">${address}</div>`;
+        }
+        html += `<div>GPS: ${lat}, ${lng}</div>`;
+        html += `<div style="opacity:0.6;font-size:0.85em;margin-top:0.3em">Accuracy: ±${Math.round(accuracy)}m</div>`;
+        panicLocationResult.innerHTML = html;
+      },
+      (err) => {
+        panicLocationResult.innerHTML =
+          '<strong>Could not get location</strong>' +
+          (err.code === 1
+            ? 'Permission denied. Enable location in your browser settings.'
+            : 'Try again, or describe a nearby landmark (Lawson, 7-Eleven, station name).');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  });
+
+  // ---------- Emergency Card (localStorage) ----------
+  const cardForm = $('#card-form');
+  const cardSavedMsg = $('#card-saved');
+  const cardClearBtn = $('#card-clear');
+
+  function loadCard() {
+    try {
+      const raw = localStorage.getItem(CARD_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch { return null; }
+  }
+
+  function saveCard(data) {
+    try {
+      localStorage.setItem(CARD_KEY, JSON.stringify(data));
+      return true;
+    } catch { return false; }
+  }
+
+  function populateCardForm() {
+    const data = loadCard();
+    if (!data) return;
+    Object.entries(data).forEach(([k, v]) => {
+      const field = cardForm.elements[k];
+      if (field) field.value = v;
+    });
+    // Backward compat: if there's an old `dob` field (YYYY-MM-DD), split it
+    if (data.dob && !data.dob_year) {
+      const m = String(data.dob).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) {
+        if (cardForm.elements['dob_year']) cardForm.elements['dob_year'].value = m[1];
+        if (cardForm.elements['dob_month']) cardForm.elements['dob_month'].value = m[2];
+        if (cardForm.elements['dob_day']) cardForm.elements['dob_day'].value = m[3];
+      }
+    }
+  }
+
+  // Populate Year and Day dropdowns
+  function populateDOBSelectors() {
+    const yearSel = $('#dob-year');
+    const daySel  = $('#dob-day');
+    if (!yearSel || !daySel) return;
+    const thisYear = new Date().getFullYear();
+    for (let y = thisYear; y >= thisYear - 110; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      yearSel.appendChild(opt);
+    }
+    for (let d = 1; d <= 31; d++) {
+      const opt = document.createElement('option');
+      opt.value = String(d).padStart(2, '0');
+      opt.textContent = String(d);
+      daySel.appendChild(opt);
+    }
+  }
+
+  cardForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = {};
+    new FormData(cardForm).forEach((v, k) => { data[k] = v; });
+    const ok = saveCard(data);
+    if (ok) {
+      cardSavedMsg.hidden = false;
+      setTimeout(() => { cardSavedMsg.hidden = true; }, 2500);
+    }
+  });
+
+  cardClearBtn.addEventListener('click', () => {
+    if (!confirm('Clear all emergency card data? This cannot be undone.')) return;
+    localStorage.removeItem(CARD_KEY);
+    cardForm.reset();
+  });
+
+  // ---------- Panic card preview ----------
+  function refreshPanicCardPreview() {
+    const data = loadCard();
+    if (!data || !data.name) {
+      panicCardPreview.hidden = true;
+      return;
+    }
+
+    // Compose date of birth from three fields
+    let dob = '';
+    if (data.dob_year && data.dob_month && data.dob_day) {
+      const months = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const m = months[parseInt(data.dob_month, 10)] || data.dob_month;
+      dob = `${data.dob_day} ${m} ${data.dob_year}`;
+    } else if (data.dob) {
+      // Backward compat (old `dob` field if it exists)
+      dob = data.dob;
+    }
+
+    // Compose emergency contact safely
+    let contact = '';
+    if (data.contact_name && data.contact_phone) {
+      contact = `${data.contact_name} · ${data.contact_phone}`;
+    } else if (data.contact_phone) {
+      contact = data.contact_phone;
+    } else if (data.contact_name) {
+      contact = data.contact_name;
+    }
+
+    const fields = [
+      ['Name', data.name],
+      ['Country', data.country],
+      ['Blood', data.blood],
+      ['Date of birth', dob],
+      ['Allergies', data.allergies],
+      ['Medication', data.medication],
+      ['Conditions', data.conditions],
+      ['Emergency contact', contact],
+      ['Passport', data.passport],
+      ['Hotel', data.hotel],
+      ['Insurance', data.insurance]
+    ].filter(([, v]) => {
+      // Robust: keep only truthy strings with real content
+      return typeof v === 'string' && v.trim().length > 0;
+    });
+
+    panicCardPreviewBody.innerHTML = fields.map(([k, v]) => `
+      <div class="panic-card-preview__row">
+        <span class="panic-card-preview__key">${k}</span>
+        <span class="panic-card-preview__val">${escapeHtml(v)}</span>
+      </div>
+    `).join('');
+
+    panicCardPreview.hidden = false;
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // ---------- Map (Leaflet + Overpass API) ----------
+  const MAP_CATS = {
+    shelter: {
+      label: 'Shelters',
+      color: '#00D68F',
+      icon: '⛺',
+      // Overpass query: emergency shelters, evacuation centers, schools used as shelters
+      overpass: (lat, lng, r) => `[out:json][timeout:25];
+(
+  node["amenity"="shelter"](around:${r},${lat},${lng});
+  node["emergency"="assembly_point"](around:${r},${lat},${lng});
+  node["amenity"="community_centre"](around:${r},${lat},${lng});
+);
+out body 30;`
+    },
+    hospital: {
+      label: 'Hospitals',
+      color: '#FF1744',
+      icon: '✚',
+      overpass: (lat, lng, r) => `[out:json][timeout:25];
+(
+  node["amenity"="hospital"](around:${r},${lat},${lng});
+  node["amenity"="clinic"](around:${r},${lat},${lng});
+  way["amenity"="hospital"](around:${r},${lat},${lng});
+);
+out center 30;`
+    },
+    police: {
+      label: 'Koban',
+      color: '#3D8BFF',
+      icon: '★',
+      overpass: (lat, lng, r) => `[out:json][timeout:25];
+(
+  node["amenity"="police"](around:${r},${lat},${lng});
+);
+out body 30;`
+    },
+    pharmacy: {
+      label: 'Pharmacy',
+      color: '#FF8A3D',
+      icon: '℞',
+      overpass: (lat, lng, r) => `[out:json][timeout:25];
+(
+  node["amenity"="pharmacy"](around:${r},${lat},${lng});
+);
+out body 30;`
+    }
+  };
+
+  let mapInstance = null;
+  let mapMarkers = [];
+  let mapUserMarker = null;
+  let mapUserCoords = null;
+  let mapCurrentCat = 'shelter';
+  const mapCache = {}; // {cat: [results]}
+
+  const mapEl = $('#map');
+  const mapStatus = $('#map-status');
+  const mapLocateBtn = $('#map-locate');
+  const mapFiltersEl = document.querySelectorAll('.map-filter');
+  const mapResultsEl = $('#map-results');
+  const mapResultsList = $('#map-results-list');
+  const mapResultsTitle = $('#map-results-title');
+
+  function setMapStatus(text, isLoading = false) {
+    if (!text) {
+      mapStatus.classList.add('map-status--hidden');
+      return;
+    }
+    mapStatus.classList.remove('map-status--hidden');
+    mapStatus.classList.toggle('map-status--loading', isLoading);
+    mapStatus.querySelector('p').textContent = text;
+  }
+
+  function initMap(lat, lng) {
+    if (mapInstance) return;
+    if (typeof L === 'undefined') {
+      setMapStatus('Map library is still loading. Try again in a moment.');
+      return;
+    }
+    mapInstance = L.map(mapEl, {
+      zoomControl: true,
+      attributionControl: true
+    }).setView([lat, lng], 15);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(mapInstance);
+  }
+
+  function makeMarker(cat) {
+    const c = MAP_CATS[cat];
+    const html = `<div class="tsg-marker" style="background:${c.color}"><span>${c.icon}</span></div>`;
+    return L.divIcon({
+      className: 'tsg-marker-wrap',
+      html,
+      iconSize: [28, 28],
+      iconAnchor: [14, 28],
+      popupAnchor: [0, -28]
+    });
+  }
+
+  function makeUserMarker() {
+    return L.divIcon({
+      className: 'tsg-marker-wrap',
+      html: '<div class="tsg-marker--you"></div>',
+      iconSize: [22, 22],
+      iconAnchor: [11, 11]
+    });
+  }
+
+  function clearMarkers() {
+    mapMarkers.forEach(m => mapInstance.removeLayer(m));
+    mapMarkers = [];
+  }
+
+  function distanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = (d) => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLng / 2) ** 2;
+    return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function formatDistance(m) {
+    if (m < 1000) return m + ' m';
+    return (m / 1000).toFixed(1) + ' km';
+  }
+
+  function renderResults(results, cat) {
+    const c = MAP_CATS[cat];
+    mapResultsTitle.textContent = `${c.label} near you`;
+    mapResultsList.innerHTML = '';
+
+    if (!results.length) {
+      mapResultsList.innerHTML = `<li style="padding:1rem;color:var(--ink-faint);text-align:center">No ${c.label.toLowerCase()} found within 3 km.</li>`;
+      mapResultsEl.hidden = false;
+      return;
+    }
+
+    results.slice(0, 15).forEach(r => {
+      const li = document.createElement('li');
+      const dist = formatDistance(r.distance);
+      const name = escapeHtml(r.name || `Unnamed ${c.label.toLowerCase()}`);
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=walking`;
+      li.innerHTML = `
+        <a href="${gmapsUrl}" target="_blank" rel="noopener" class="map-result" style="--cat-color:${c.color}">
+          <span class="map-result__icon">${c.icon}</span>
+          <div class="map-result__body">
+            <p class="map-result__name">${name}</p>
+            <p class="map-result__meta">${dist} away · tap for walking directions</p>
+          </div>
+          <span class="map-result__go">→</span>
+        </a>
+      `;
+      mapResultsList.appendChild(li);
+    });
+    mapResultsEl.hidden = false;
+  }
+
+  async function fetchPlaces(cat, lat, lng) {
+    const c = MAP_CATS[cat];
+    const query = c.overpass(lat, lng, 3000);
+    const url = 'https://overpass-api.de/api/interpreter';
+    const res = await fetch(url, {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(query),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+    if (!res.ok) throw new Error('Overpass API error');
+    const data = await res.json();
+    return (data.elements || []).map(el => {
+      const eLat = el.lat || (el.center && el.center.lat);
+      const eLng = el.lon || (el.center && el.center.lon);
+      if (!eLat || !eLng) return null;
+      return {
+        name: (el.tags && (el.tags.name || el.tags['name:en'])) || '',
+        type: el.tags && el.tags.amenity,
+        lat: eLat,
+        lng: eLng,
+        distance: distanceMeters(lat, lng, eLat, eLng)
+      };
+    }).filter(Boolean).sort((a, b) => a.distance - b.distance);
+  }
+
+  async function renderCategory(cat, forceRefresh = false) {
+    if (!mapUserCoords) {
+      setMapStatus('Tap "Find places near me" first.');
+      return;
+    }
+    clearMarkers();
+    setMapStatus(`Loading ${MAP_CATS[cat].label.toLowerCase()}`, true);
+    try {
+      let results = mapCache[cat];
+      if (!results || forceRefresh) {
+        results = await fetchPlaces(cat, mapUserCoords.lat, mapUserCoords.lng);
+        mapCache[cat] = results;
+      }
+      setMapStatus('');
+
+      const icon = makeMarker(cat);
+      results.forEach(r => {
+        const m = L.marker([r.lat, r.lng], { icon }).addTo(mapInstance);
+        const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}&travelmode=walking`;
+        const name = escapeHtml(r.name || `Unnamed ${MAP_CATS[cat].label.toLowerCase()}`);
+        m.bindPopup(`<strong>${name}</strong>${formatDistance(r.distance)} away<br><a href="${gmapsUrl}" target="_blank" rel="noopener">Open walking directions →</a>`);
+        mapMarkers.push(m);
+      });
+      renderResults(results, cat);
+    } catch (err) {
+      setMapStatus("Couldn't fetch places. Check your internet connection.");
+    }
+  }
+
+  function locateAndRender() {
+    if (!navigator.geolocation) {
+      setMapStatus('Geolocation is not supported in this browser.');
+      return;
+    }
+    mapLocateBtn.disabled = true;
+    setMapStatus('Locating you', true);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        mapUserCoords = { lat, lng };
+        initMap(lat, lng);
+
+        // Place/update user marker
+        if (mapUserMarker) mapInstance.removeLayer(mapUserMarker);
+        mapUserMarker = L.marker([lat, lng], { icon: makeUserMarker(), zIndexOffset: 1000 })
+          .addTo(mapInstance)
+          .bindPopup('<strong>You are here</strong>');
+        mapInstance.setView([lat, lng], 15);
+
+        // Clear cache (new location) and render current category
+        Object.keys(mapCache).forEach(k => delete mapCache[k]);
+        mapLocateBtn.disabled = false;
+        renderCategory(mapCurrentCat);
+      },
+      (err) => {
+        mapLocateBtn.disabled = false;
+        let msg = "Couldn't get your location.";
+        if (err.code === 1) msg = 'Location permission denied. Enable it in your browser settings.';
+        else if (err.code === 3) msg = 'Location request timed out. Try again.';
+        setMapStatus(msg);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
+  if (mapLocateBtn) {
+    mapLocateBtn.addEventListener('click', locateAndRender);
+  }
+
+  mapFiltersEl.forEach(btn => {
+    btn.addEventListener('click', () => {
+      mapFiltersEl.forEach(b => b.classList.remove('map-filter--active'));
+      btn.classList.add('map-filter--active');
+      mapCurrentCat = btn.dataset.mapCat;
+      if (mapUserCoords) renderCategory(mapCurrentCat);
+    });
+  });
+
+  // Recalc map size when navigating to the screen (Leaflet needs explicit invalidate)
+  document.addEventListener('click', (e) => {
+    const navEl = e.target.closest('[data-nav]');
+    if (navEl && navEl.dataset.nav === 'screen-map' && mapInstance) {
+      setTimeout(() => mapInstance.invalidateSize(), 250);
+    }
+  });
+
+  // ---------- Phrase tabs ----------
+  const phraseTabs = $('#phrase-tabs');
+  if (phraseTabs) {
+    const phraseSection = $('#screen-phrases');
+
+    function showPhraseGroup(group) {
+      // Update tab states
+      phraseTabs.querySelectorAll('.phrase-tab').forEach(tab => {
+        tab.classList.toggle('phrase-tab--active', tab.dataset.phraseGroup === group);
+      });
+      // Update group visibility
+      phraseSection.querySelectorAll('.phrase-group').forEach(g => {
+        g.classList.toggle('phrase-group--hidden', g.dataset.phraseGroup !== group);
+      });
+    }
+
+    phraseTabs.addEventListener('click', (e) => {
+      const tab = e.target.closest('.phrase-tab');
+      if (tab) showPhraseGroup(tab.dataset.phraseGroup);
+    });
+
+    // Initialize with first group visible
+    showPhraseGroup('basics');
+  }
+
+  // ---------- Init ----------
+  populateDOBSelectors();
+  populateCardForm();
+  showScreen(HOME, false);
+
+  // Browser back button
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!panicOverlay.hidden) closePanic();
+      else if (navStack.length > 1) goBack();
+    }
+  });
+
+})();
+
+</script>
+</body>
+</html>
